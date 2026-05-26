@@ -6,252 +6,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Margova - Fleet Management</title>
     <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../assets/logo.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0c29">
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="../css/responsive.css">
     <style>
-        /* Fleet management specific styles */
-        .fleet-header {
-            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+        .page-header {
+            background: var(--gradient-hero);
             color: white;
-            padding: 2rem;
-            border-radius: 0 0 20px 20px;
-            margin-bottom: 2rem;
+            padding: 3.5rem 2rem 3rem;
+            margin: -2rem -2rem 2rem -2rem;
             text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .fleet-header h1 {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .fleet-header p {
-            opacity: 0.9;
-            font-size: 1.1rem;
-        }
-        
-        .fleet-controls {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.95rem;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.4);
-        }
-        
-        .btn-secondary {
-            background: #f8f9fa;
-            color: #2c3e50;
-            border: 1px solid #e9ecef;
-        }
-        
-        .btn-secondary:hover {
-            background: #e9ecef;
-            transform: translateY(-2px);
-        }
-        
-        .btn-add {
-            background: #2ecc71;
-            color: white;
-        }
-        
-        .btn-add:hover {
-            background: #27ae60;
-            transform: translateY(-2px);
-        }
-        
-        .fleet-table-container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
             overflow: hidden;
-            margin-bottom: 2rem;
         }
-        
-        .fleet-table {
-            width: 100%;
-            border-collapse: collapse;
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(102,126,234,0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(240,147,251,0.25) 0%, transparent 50%);
+            pointer-events: none;
         }
-        
-        .fleet-table th {
-            background: #f8f9fa;
-            padding: 1.25rem 1.5rem;
-            text-align: left;
-            font-weight: 600;
-            color: #2c3e50;
-            border-bottom: 2px solid #e9ecef;
-            font-size: 0.95rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
         }
-        
-        .fleet-table td {
-            padding: 1.25rem 1.5rem;
-            border-bottom: 1px solid #f1f3f5;
+        .page-header p {
+            opacity: 0.7;
+            font-size: 1.05rem;
+            font-weight: 300;
+            position: relative;
         }
-        
-        .fleet-table tr:hover {
-            background-color: #f8f9fa;
-        }
-        
         .vehicle-status {
             display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            padding: 0.25rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        
-        .status-active {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .status-maintenance {
-            background: #fff3cd;
-            color: #856404;
-        }
-        
-        .status-inactive {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 0.5rem;
-        }
-        
-        .action-btn {
-            padding: 0.5rem 0.75rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-        
-        .action-btn-view {
-            background: #e3f2fd;
-            color: #1976d2;
-        }
-        
-        .action-btn-view:hover {
-            background: #bbdefb;
-        }
-        
-        .action-btn-edit {
-            background: #fff8e1;
-            color: #ff9800;
-        }
-        
-        .action-btn-edit:hover {
-            background: #ffecb3;
-        }
-        
-        .action-btn-delete {
-            background: #ffebee;
-            color: #f44336;
-        }
-        
-        .action-btn-delete:hover {
-            background: #ffcdd2;
-        }
-        
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: #7f8c8d;
-        }
-        
-        .empty-state-icon {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            opacity: 0.3;
-        }
-        
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 2rem;
-            flex-wrap: wrap;
-        }
-        
-        .page-btn {
-            padding: 0.5rem 1rem;
-            border: 1px solid #e9ecef;
-            background: white;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        .page-btn:hover {
-            background: #f8f9fa;
-            border-color: #dee2e6;
-        }
-        
-        .page-btn.active {
-            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
-            color: white;
-            border: none;
-        }
-        
-        .page-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        @media (max-width: 768px) {
-            .fleet-controls {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            
-            .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            
-            .fleet-table {
-                display: block;
-                overflow-x: auto;
-            }
-            
-            .action-buttons {
-                flex-wrap: wrap;
-            }
-        }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-maintenance { background: #fff3cd; color: #856404; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
     </style>
 </head>
 <body>
@@ -271,6 +77,7 @@
                 <li><a href="fleet.html" class="active">Fleet</a></li>
                 <li><a href="routes.html">Routes</a></li>
                 <li><a href="schedules.html">Schedules</a></li>
+                <li><a href="drivers.html">Drivers</a></li>
                 <li><a href="bookings.html">Bookings</a></li>
                 <li><a href="customers.html">Customers</a></li>
                 <li><a href="reports.html">Reports</a></li>
@@ -279,8 +86,8 @@
     </header>
     
     <main>
-        <section class="fleet-header">
-            <h1>Fleet Management</h1>
+        <section class="page-header">
+            <h1>🚌 Fleet Management</h1>
             <p>Monitor and manage your transportation vehicles efficiently</p>
         </section>
         
@@ -293,6 +100,9 @@
             </button>
             <button class="btn btn-add" onclick="exportFleetData()">
                 <span>📥</span> Export Data
+            </button>
+            <button class="btn btn-map" onclick="showFleetOverviewMap()">
+                <span>🗺️</span> Fleet Map
             </button>
         </div>
         
@@ -382,9 +192,113 @@
         </div>
     </div>
     
+    <!-- Vehicle Map Modal -->
+    <div id="vehicle-map-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="vehicle-map-title">Vehicle Location</h3>
+                <button class="btn-close" onclick="closeVehicleMapModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="vehicle-map-container" class="map-container"></div>
+                <div class="vehicle-map-info" id="vehicle-map-info">
+                    <div class="vehicle-map-stats">
+                        <div class="vehicle-stat"><strong>Vehicle:</strong> <span id="vehicle-map-id">-</span></div>
+                        <div class="vehicle-stat"><strong>Type:</strong> <span id="vehicle-map-type">-</span></div>
+                        <div class="vehicle-stat"><strong>Status:</strong> <span id="vehicle-map-status">-</span></div>
+                        <div class="vehicle-stat"><strong>Fuel:</strong> <span id="vehicle-map-fuel">-</span>%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fleet Map Overview Modal -->
+    <div id="fleet-map-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>Fleet Overview Map</h3>
+                <button class="btn-close" onclick="closeFleetMapModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="fleet-map-container" class="map-container"></div>
+            </div>
+        </div>
+    </div>
+    
     <script src="../js/utils.js"></script>
+    <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/main.js"></script>
+    <script src="../js/map.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('../sw.js').catch(() => {});
+        }
+    </script>
+    <style>
+        .map-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .vehicle-map-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .vehicle-map-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        .vehicle-stat {
+            font-size: 0.95rem;
+            color: #2c3e50;
+        }
+        .modal-lg {
+            max-width: 800px;
+        }
+        .map-error, .map-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #7f8c8d;
+            text-align: center;
+            padding: 2rem;
+        }
+        .map-error-icon, .map-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .map-info {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            min-width: 180px;
+        }
+        .map-info h4 {
+            margin: 0 0 5px;
+            color: #2c3e50;
+        }
+        .map-info p {
+            margin: 2px 0;
+            color: #555;
+        }
+        @media (max-width: 768px) {
+            .map-container {
+                height: 300px;
+            }
+            .vehicle-map-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
     <script>
         // Fleet management specific JavaScript
         
@@ -397,58 +311,18 @@
         async function loadFleetData() {
             try {
                 showLoadingState();
-                
-                // Mock data for demo - in real app, this would come from API
-                const vehicles = [
-                    {
-                        id: "VT-2045",
-                        type: "Truck",
-                        licensePlate: "TRUCK-01",
-                        capacity: 2,
-                        status: "Active",
-                        lastMaintenance: "2026-05-20",
-                        location: "Warehouse A"
-                    },
-                    {
-                        id: "VT-3012",
-                        type: "Bus",
-                        licensePlate: "BUS-02",
-                        capacity: 50,
-                        status: "Active",
-                        lastMaintenance: "2026-05-18",
-                        location: "Downtown Terminal"
-                    },
-                    {
-                        id: "VT-1089",
-                        type: "Van",
-                        licensePlate: "VAN-03",
-                        capacity: 12,
-                        status: "Maintenance",
-                        lastMaintenance: "2026-05-22",
-                        location: "Service Bay"
-                    },
-                    {
-                        id: "VT-4056",
-                        type: "Minibus",
-                        licensePlate: "MINI-04",
-                        capacity: 25,
-                        status: "Active",
-                        lastMaintenance: "2026-05-15",
-                        location: "Route 12"
-                    },
-                    {
-                        id: "VT-5078",
-                        type: "Car",
-                        licensePlate: "CAR-05",
-                        capacity: 4,
-                        status: "Inactive",
-                        lastMaintenance: "2026-04-30",
-                        location: "Storage"
-                    }
-                ];
-                
-                renderFleetTable(vehicles);
-                updatePaginationInfo(1, 5);
+                const vehicles = await fleetAPI.getVehicles();
+                const formattedVehicles = vehicles.map(v => ({
+                    id: v.licensePlate || v.id,
+                    type: v.type || 'Unknown',
+                    licensePlate: v.licensePlate || 'N/A',
+                    capacity: v.capacity || 0,
+                    status: v.status || 'Unknown',
+                    lastMaintenance: v.lastMaintenanceDate ? v.lastMaintenanceDate.split('T')[0] : 'N/A',
+                    location: v.latitude && v.longitude ? `${v.latitude.toFixed(4)}, ${v.longitude.toFixed(4)}` : 'N/A'
+                }));
+                renderFleetTable(formattedVehicles);
+                updatePaginationInfo(1, Math.ceil(vehicles.length / 10) || 1);
             } catch (error) {
                 console.error('Error loading fleet data:', error);
                 showNotification('Failed to load fleet data', 'error');
@@ -486,6 +360,9 @@
                     <td class="action-buttons">
                         <button class="action-btn action-btn-view" onclick="viewVehicleDetails('${vehicle.id}')" title="View Details">
                             <span>👁️</span>
+                        </button>
+                        <button class="action-btn action-btn-map" onclick="showVehicleOnMapModal('${vehicle.id}')" title="Show on Map">
+                            <span>🗺️</span>
                         </button>
                         <button class="action-btn action-btn-edit" onclick="editVehicle('${vehicle.id}')" title="Edit Vehicle">
                             <span>✏️</span>
@@ -558,27 +435,32 @@
         }
         
         // Add vehicle
-        function addVehicle() {
+        async function addVehicle() {
             const formData = {
-                id: document.getElementById('vehicle-id').value,
+                licensePlate: document.getElementById('vehicle-id').value,
                 type: document.getElementById('vehicle-type').value,
-                licensePlate: document.getElementById('license-plate').value,
+                make: document.getElementById('vehicle-type').value,
+                model: document.getElementById('vehicle-type').value,
+                year: new Date().getFullYear(),
                 capacity: parseInt(document.getElementById('capacity').value),
-                status: document.getElementById('status').value,
-                lastMaintenance: document.getElementById('last-maintenance').value,
-                location: document.getElementById('current-location').value
+                driverId: '',
+                status: document.getElementById('status').value.toUpperCase()
             };
             
             // Validate form
-            if (!formData.id || !formData.type || !formData.licensePlate || !formData.capacity || !formData.status) {
+            if (!formData.licensePlate || !formData.type || !formData.capacity || !formData.status) {
                 showNotification('Please fill in all required fields', 'error');
                 return;
             }
             
-            // In real app, this would call API
-            showNotification('Vehicle added successfully!', 'success');
-            closeAddVehicleModal();
-            loadFleetData(); // Refresh the table
+            try {
+                await fleetAPI.createVehicle(formData);
+                showNotification('Vehicle added successfully!', 'success');
+                closeAddVehicleModal();
+                loadFleetData();
+            } catch (error) {
+                showNotification('Failed to add vehicle', 'error');
+            }
         }
         
         // View vehicle details
@@ -592,10 +474,15 @@
         }
         
         // Delete vehicle
-        function deleteVehicle(vehicleId) {
+        async function deleteVehicle(vehicleId) {
             if (confirm(`Are you sure you want to delete vehicle ${vehicleId}?`)) {
-                showNotification(`Vehicle ${vehicleId} deleted successfully!`, 'success');
-                loadFleetData(); // Refresh the table
+                try {
+                    await fleetAPI.deleteVehicle(vehicleId);
+                    showNotification(`Vehicle ${vehicleId} deleted successfully!`, 'success');
+                    loadFleetData();
+                } catch (error) {
+                    showNotification('Failed to delete vehicle', 'error');
+                }
             }
         }
         
@@ -608,8 +495,71 @@
         // Export fleet data
         function exportFleetData() {
             showNotification('Exporting fleet data...', 'info');
-            // In real app, this would generate and download CSV/Excel file
         }
+        
+        // Show vehicle on map modal
+        async function showVehicleOnMapModal(vehicleId) {
+            try {
+                const vehicle = await fleetAPI.getVehicle(vehicleId);
+                
+                document.getElementById('vehicle-map-title').textContent = `${vehicle.licensePlate || 'Vehicle'} - Location`;
+                document.getElementById('vehicle-map-id').textContent = vehicle.licensePlate || vehicle.id;
+                document.getElementById('vehicle-map-type').textContent = vehicle.type || 'N/A';
+                document.getElementById('vehicle-map-status').textContent = vehicle.status || 'N/A';
+                document.getElementById('vehicle-map-fuel').textContent = vehicle.fuelLevel || 0;
+                
+                document.getElementById('vehicle-map-modal').style.display = 'flex';
+                
+                setTimeout(async () => {
+                    if (vehicle.latitude && vehicle.longitude && vehicle.latitude !== 0 && vehicle.longitude !== 0) {
+                        await showVehiclesOnMap('vehicle-map-container', [vehicle]);
+                    } else {
+                        const container = document.getElementById('vehicle-map-container');
+                        container.innerHTML = `
+                            <div class="map-empty">
+                                <div class="map-empty-icon">📍</div>
+                                <p>No location data available for this vehicle</p>
+                            </div>
+                        `;
+                    }
+                }, 300);
+            } catch (error) {
+                console.error('Error loading vehicle map:', error);
+                showNotification('Failed to load vehicle location', 'error');
+            }
+        }
+        
+        function closeVehicleMapModal() {
+            document.getElementById('vehicle-map-modal').style.display = 'none';
+        }
+        
+        // Show fleet overview map
+        async function showFleetOverviewMap() {
+            try {
+                const vehicles = await fleetAPI.getVehicles();
+                
+                document.getElementById('fleet-map-modal').style.display = 'flex';
+                
+                setTimeout(async () => {
+                    await showVehiclesOnMap('fleet-map-container', vehicles);
+                }, 300);
+            } catch (error) {
+                console.error('Error loading fleet map:', error);
+                showNotification('Failed to load fleet map', 'error');
+            }
+        }
+        
+        function closeFleetMapModal() {
+            document.getElementById('fleet-map-modal').style.display = 'none';
+        }
+        
+        // Close modals on outside click
+        window.addEventListener('click', (e) => {
+            const vModal = document.getElementById('vehicle-map-modal');
+            const fModal = document.getElementById('fleet-map-modal');
+            if (e.target === vModal) closeVehicleMapModal();
+            if (e.target === fModal) closeFleetMapModal();
+        });
     </script>
 </body>
 </html>

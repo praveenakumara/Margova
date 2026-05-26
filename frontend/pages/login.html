@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margova - Login</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../assets/logo.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0c29">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            z-index: -2;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(102,126,234,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(240,147,251,0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 0%, rgba(15,52,96,0.4) 0%, transparent 60%);
+            z-index: -1;
+            animation: bgShift 15s ease-in-out infinite alternate;
+        }
+        @keyframes bgShift {
+            0% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+        .login-container {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+        }
+        .login-header { text-align: center; margin-bottom: 2.5rem; }
+        .login-header .logo-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .login-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+        .login-header p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .form-group input::placeholder { color: rgba(255,255,255,0.25); }
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(102,126,234,0.5);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102,126,234,0.4);
+        }
+        .btn-login:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .login-error {
+            background: rgba(244,67,54,0.15);
+            border: 1px solid rgba(244,67,54,0.3);
+            color: #ef9a9a;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: none;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .login-footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: rgba(255,255,255,0.35);
+            font-size: 0.85rem;
+        }
+        .login-footer a {
+            color: rgba(196,181,253,0.8);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .login-footer a:hover { color: rgba(196,181,253,1); }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-left-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 0.5rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo-icon">🚌</div>
+            <h1>Margova</h1>
+            <p>Sign in to your dashboard</p>
+        </div>
+        <div id="login-error" class="login-error"></div>
+        <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn-login" id="login-btn">
+                <span id="login-btn-text">Sign In</span>
+            </button>
+        </form>
+        <div class="login-footer">
+            <p>Don't have an account? <a href="register.html">Register</a></p>
+            <p style="margin-top:0.5rem">&copy; 2026 Margova. All rights reserved.</p>
+        </div>
+    </div>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('../sw.js').catch(() => {});
+        }
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = getAuthToken();
+            if (token) {
+                window.location.href = 'index.html';
+            }
+        });
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('login-btn');
+            const btnText = document.getElementById('login-btn-text');
+            const errorDiv = document.getElementById('login-error');
+
+            errorDiv.style.display = 'none';
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="loading-spinner"></span>Signing in...';
+
+            try {
+                const result = await authAPI.login({ email, password });
+                setAuthToken(result.token);
+                window.location.href = 'index.html';
+            } catch (error) {
+                errorDiv.textContent = 'Invalid email or password. Please try again.';
+                errorDiv.style.display = 'block';
+                btn.disabled = false;
+                btnText.textContent = 'Sign In';
+            }
+        }
+    </script>
+</body>
+</html>

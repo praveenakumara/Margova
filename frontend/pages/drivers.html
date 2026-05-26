@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margova - Driver Management</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../assets/logo.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0c29">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .page-header {
+            background: var(--gradient-hero);
+            color: white;
+            padding: 3.5rem 2rem 3rem;
+            margin: -2rem -2rem 2rem -2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(102,126,234,0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(240,147,251,0.25) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        .page-header p {
+            opacity: 0.7;
+            font-size: 1.05rem;
+            font-weight: 300;
+            position: relative;
+        }
+        .driver-status, .assignment-status {
+            display: inline-block;
+            padding: 0.25rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-available { background: #d4edda; color: #155724; }
+        .status-on_trip { background: #fff3cd; color: #856404; }
+        .status-off_duty { background: #e2e3e5; color: #383d41; }
+        .status-suspended { background: #f8d7da; color: #721c24; }
+        .status-assigned { background: #e3f2fd; color: #1976d2; }
+        .status-checked_in { background: #d4edda; color: #155724; }
+        .status-checked_out { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .modal-lg { max-width: 800px; }
+        .map-container { width: 100%; height: 400px; border-radius: 8px; overflow: hidden; }
+        .map-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #7f8c8d; text-align: center; padding: 2rem; }
+        .map-empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+        .assignments-section { margin-top: 2rem; }
+        .assignments-section h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--text-primary); }
+        .rating-stars { color: #f1c40f; font-size: 0.9rem; }
+        .driver-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.85rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; margin-right: 0.5rem;
+        }
+        @media (max-width: 768px) {
+            .map-container { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../assets/logo.svg" alt="Margova Logo">
+            <h1>Margova</h1>
+        </div>
+        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="fleet.html">Fleet</a></li>
+                <li><a href="routes.html">Routes</a></li>
+                <li><a href="schedules.html">Schedules</a></li>
+                <li><a href="drivers.html" class="active">Drivers</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <h1>🚚 Driver Management</h1>
+            <p>Manage drivers, assignments, and track their performance</p>
+        </section>
+
+        <div class="fleet-controls">
+            <button class="btn btn-primary" onclick="showAddDriverModal()">
+                <span>+</span> Add New Driver
+            </button>
+            <button class="btn btn-secondary" onclick="showAddAssignmentModal()">
+                <span>📋</span> Assign Driver
+            </button>
+            <button class="btn btn-secondary" onclick="refreshDrivers()">
+                <span>🔄</span> Refresh
+            </button>
+            <button class="btn btn-add" onclick="exportDrivers()">
+                <span>📥</span> Export
+            </button>
+        </div>
+
+        <div class="schedule-filters">
+            <div class="filter-group">
+                <label class="filter-label" for="driver-status-filter">Status</label>
+                <select class="filter-select" id="driver-status-filter" onchange="filterDrivers()">
+                    <option value="">All</option>
+                    <option value="AVAILABLE">Available</option>
+                    <option value="ON_TRIP">On Trip</option>
+                    <option value="OFF_DUTY">Off Duty</option>
+                    <option value="SUSPENDED">Suspended</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label" for="driver-search">Search</label>
+                <input type="text" class="filter-input" id="driver-search" placeholder="Search by name, phone, license..." onkeyup="filterDrivers()">
+            </div>
+        </div>
+
+        <div class="fleet-table-container">
+            <table class="fleet-table">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th>License</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Vehicle</th>
+                        <th>Rating</th>
+                        <th>Trips</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="drivers-table-body">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)" id="prev-page">Previous</button>
+            <span id="page-info">Page 1 of 1</span>
+            <button class="page-btn" onclick="changePage(1)" id="next-page">Next</button>
+        </div>
+
+        <div class="assignments-section">
+            <h2>📋 Today's Assignments</h2>
+            <div class="fleet-table-container">
+                <table class="fleet-table">
+                    <thead>
+                        <tr>
+                            <th>Driver</th>
+                            <th>Vehicle</th>
+                            <th>Trip</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assignments-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Margova. All rights reserved.</p>
+    </footer>
+
+    <!-- Add Driver Modal -->
+    <div id="add-driver-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="driver-modal-title">Add New Driver</h3>
+                <button class="btn-close" onclick="closeAddDriverModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-driver-form">
+                    <div class="form-group">
+                        <label for="driver-name">Full Name</label>
+                        <input type="text" id="driver-name" placeholder="Enter driver name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-email">Email</label>
+                        <input type="email" id="driver-email" placeholder="Enter email address">
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-phone">Phone</label>
+                        <input type="text" id="driver-phone" placeholder="Enter phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-license">License Number</label>
+                        <input type="text" id="driver-license" placeholder="Enter license number" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-license-type">License Type</label>
+                        <select id="driver-license-type" required>
+                            <option value="">Select license type</option>
+                            <option value="COMMERCIAL">Commercial</option>
+                            <option value="HEAVY">Heavy Vehicle</option>
+                            <option value="LIGHT">Light Vehicle</option>
+                            <option value="MOTORCYCLE">Motorcycle</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-address">Address</label>
+                        <input type="text" id="driver-address" placeholder="Enter address">
+                    </div>
+                    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div class="form-group">
+                            <label for="driver-hire-date">Hire Date</label>
+                            <input type="date" id="driver-hire-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="driver-dob">Date of Birth</label>
+                            <input type="date" id="driver-dob">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-emergency-contact">Emergency Contact Name</label>
+                        <input type="text" id="driver-emergency-contact" placeholder="Enter emergency contact">
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-emergency-phone">Emergency Phone</label>
+                        <input type="text" id="driver-emergency-phone" placeholder="Enter emergency phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="driver-notes">Notes</label>
+                        <textarea id="driver-notes" rows="2" placeholder="Additional notes"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="driver-submit-btn">Add Driver</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Assignment Modal -->
+    <div id="add-assignment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Assign Driver to Trip</h3>
+                <button class="btn-close" onclick="closeAddAssignmentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-assignment-form">
+                    <div class="form-group">
+                        <label for="assign-driver">Driver</label>
+                        <select id="assign-driver" required>
+                            <option value="">Select driver</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assign-trip">Trip</label>
+                        <select id="assign-trip" required>
+                            <option value="">Select trip</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assign-vehicle">Vehicle</label>
+                        <select id="assign-vehicle" required>
+                            <option value="">Select vehicle</option>
+                        </select>
+                    </div>
+                    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        <div class="form-group">
+                            <label for="assign-start">Start Time</label>
+                            <input type="datetime-local" id="assign-start" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="assign-end">End Time</label>
+                            <input type="datetime-local" id="assign-end" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="assign-notes">Notes</label>
+                        <textarea id="assign-notes" rows="2" placeholder="Assignment notes"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Assignment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        let allDrivers = [];
+        let allAssignments = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDrivers();
+            loadAssignments();
+            setupModalEvents();
+        });
+
+        async function loadDrivers() {
+            try {
+                showLoadingState('drivers-table-body', 'Loading drivers...', 8);
+                allDrivers = await driversAPI.getDrivers();
+                renderDriversTable(allDrivers);
+            } catch (error) {
+                console.error('Error loading drivers:', error);
+                showNotification('Failed to load drivers', 'error');
+            }
+        }
+
+        async function loadAssignments() {
+            try {
+                showLoadingState('assignments-table-body', 'Loading assignments...', 7);
+                allAssignments = await driverAssignmentsAPI.getTodays();
+                renderAssignmentsTable(allAssignments);
+            } catch (error) {
+                console.error('Error loading assignments:', error);
+                const tbody = document.getElementById('assignments-table-body');
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">📋</div><p>No assignments found for today</p></td></tr>`;
+            }
+        }
+
+        function renderDriversTable(drivers) {
+            const tbody = document.getElementById('drivers-table-body');
+            tbody.innerHTML = '';
+
+            if (drivers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="empty-state"><div class="empty-state-icon">🚚</div><p>No drivers found</p></td></tr>`;
+                return;
+            }
+
+            drivers.forEach(d => {
+                const tr = document.createElement('tr');
+                const statusClass = 'status-' + (d.status || 'available').toLowerCase().replace(/ /g, '_');
+                const initials = (d.name || '?').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+                const stars = '★'.repeat(Math.floor(d.rating || 0)) + '☆'.repeat(5 - Math.floor(d.rating || 0));
+
+                tr.innerHTML = `
+                    <td><span class="driver-avatar">${initials}</span>${d.name || 'N/A'}</td>
+                    <td>${d.licenseNumber || 'N/A'}</td>
+                    <td>${d.phone || 'N/A'}</td>
+                    <td><span class="driver-status ${statusClass}">${d.status || 'AVAILABLE'}</span></td>
+                    <td>${d.assignedVehicleId || '—'}</td>
+                    <td><span class="rating-stars">${stars}</span> <span style="font-size:0.8rem;color:#95a5a6;">(${(d.rating || 0).toFixed(1)})</span></td>
+                    <td>${d.totalTrips || 0}</td>
+                    <td class="action-buttons">
+                        <button class="action-btn action-btn-view" onclick="viewDriver('${d.id}')" title="View Details"><span>👁️</span></button>
+                        <button class="action-btn action-btn-edit" onclick="editDriver('${d.id}')" title="Edit Driver"><span>✏️</span></button>
+                        <button class="action-btn action-btn-delete" onclick="deleteDriver('${d.id}')" title="Delete Driver"><span>🗑️</span></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAssignmentsTable(assignments) {
+            const tbody = document.getElementById('assignments-table-body');
+            tbody.innerHTML = '';
+
+            if (!assignments || assignments.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">📋</div><p>No assignments for today</p></td></tr>`;
+                return;
+            }
+
+            assignments.forEach(a => {
+                const tr = document.createElement('tr');
+                const statusClass = 'status-' + (a.status || 'assigned').toLowerCase().replace(/ /g, '_');
+                tr.innerHTML = `
+                    <td>${a.driverId || 'N/A'}</td>
+                    <td>${a.vehicleId || 'N/A'}</td>
+                    <td>${a.tripId || 'N/A'}</td>
+                    <td>${a.startTime ? formatDateTime(a.startTime) : 'N/A'}</td>
+                    <td>${a.endTime ? formatDateTime(a.endTime) : 'N/A'}</td>
+                    <td><span class="assignment-status ${statusClass}">${(a.status || 'ASSIGNED').replace(/_/g, ' ')}</span></td>
+                    <td class="action-buttons">
+                        ${a.status === 'ASSIGNED' ? `<button class="action-btn action-btn-view" onclick="assignmentCheckIn('${a.id}')" title="Check In"><span>✅</span></button>` : ''}
+                        ${a.status === 'CHECKED_IN' ? `<button class="action-btn action-btn-edit" onclick="assignmentCheckOut('${a.id}')" title="Check Out"><span>🚪</span></button>` : ''}
+                        ${a.status === 'CHECKED_IN' || a.status === 'ASSIGNED' ? `<button class="action-btn action-btn-delete" onclick="assignmentCancel('${a.id}')" title="Cancel"><span>❌</span></button>` : ''}
+                        <button class="action-btn action-btn-delete" onclick="deleteAssignment('${a.id}')" title="Delete"><span>🗑️</span></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function showLoadingState(tableId, message, cols) {
+            const tbody = document.getElementById(tableId);
+            tbody.innerHTML = `<tr><td colspan="${cols}"><div class="loading"><div class="spinner"></div><span>${message}</span></div></td></tr>`;
+        }
+
+        function filterDrivers() {
+            const statusFilter = document.getElementById('driver-status-filter').value;
+            const searchTerm = document.getElementById('driver-search').value.toLowerCase();
+
+            const filtered = allDrivers.filter(d => {
+                const matchesStatus = !statusFilter || (d.status || '').toUpperCase() === statusFilter;
+                const matchesSearch = !searchTerm ||
+                    (d.name && d.name.toLowerCase().includes(searchTerm)) ||
+                    (d.phone && d.phone.toLowerCase().includes(searchTerm)) ||
+                    (d.licenseNumber && d.licenseNumber.toLowerCase().includes(searchTerm));
+                return matchesStatus && matchesSearch;
+            });
+            renderDriversTable(filtered);
+        }
+
+        function showAddDriverModal() {
+            document.getElementById('driver-modal-title').textContent = 'Add New Driver';
+            document.getElementById('driver-submit-btn').textContent = 'Add Driver';
+            document.getElementById('add-driver-form').reset();
+            document.getElementById('add-driver-modal').style.display = 'flex';
+        }
+
+        function closeAddDriverModal() {
+            document.getElementById('add-driver-modal').style.display = 'none';
+        }
+
+        function setupModalEvents() {
+            const dModal = document.getElementById('add-driver-modal');
+            const aModal = document.getElementById('add-assignment-modal');
+
+            window.addEventListener('click', (e) => {
+                if (e.target === dModal) closeAddDriverModal();
+                if (e.target === aModal) closeAddAssignmentModal();
+            });
+
+            document.getElementById('add-driver-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveDriver();
+            });
+
+            document.getElementById('add-assignment-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                createAssignment();
+            });
+        }
+
+        async function saveDriver() {
+            const editingId = document.getElementById('driver-submit-btn').dataset.editId;
+            const data = {
+                name: document.getElementById('driver-name').value,
+                email: document.getElementById('driver-email').value,
+                phone: document.getElementById('driver-phone').value,
+                licenseNumber: document.getElementById('driver-license').value,
+                licenseType: document.getElementById('driver-license-type').value,
+                address: document.getElementById('driver-address').value,
+                hireDate: document.getElementById('driver-hire-date').value ? document.getElementById('driver-hire-date').value + 'T00:00:00' : null,
+                dateOfBirth: document.getElementById('driver-dob').value ? document.getElementById('driver-dob').value + 'T00:00:00' : null,
+                emergencyContact: document.getElementById('driver-emergency-contact').value,
+                emergencyPhone: document.getElementById('driver-emergency-phone').value,
+                notes: document.getElementById('driver-notes').value,
+                status: 'AVAILABLE'
+            };
+
+            if (!data.name || !data.phone || !data.licenseNumber || !data.licenseType) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            try {
+                if (editingId) {
+                    await driversAPI.updateDriver(editingId, data);
+                    showNotification('Driver updated successfully!', 'success');
+                } else {
+                    await driversAPI.createDriver(data);
+                    showNotification('Driver added successfully!', 'success');
+                }
+                closeAddDriverModal();
+                loadDrivers();
+            } catch (error) {
+                showNotification(editingId ? 'Failed to update driver' : 'Failed to add driver', 'error');
+            }
+        }
+
+        function viewDriver(id) {
+            const driver = allDrivers.find(d => d.id === id);
+            if (!driver) return;
+            showNotification(`👤 ${driver.name || 'Driver'} — License: ${driver.licenseNumber || 'N/A'}, Phone: ${driver.phone || 'N/A'}, Trips: ${driver.totalTrips || 0}`, 'info');
+        }
+
+        function editDriver(id) {
+            const driver = allDrivers.find(d => d.id === id);
+            if (!driver) return;
+
+            document.getElementById('driver-modal-title').textContent = 'Edit Driver';
+            document.getElementById('driver-submit-btn').textContent = 'Update Driver';
+            document.getElementById('driver-submit-btn').dataset.editId = id;
+
+            document.getElementById('driver-name').value = driver.name || '';
+            document.getElementById('driver-email').value = driver.email || '';
+            document.getElementById('driver-phone').value = driver.phone || '';
+            document.getElementById('driver-license').value = driver.licenseNumber || '';
+            document.getElementById('driver-license-type').value = driver.licenseType || '';
+            document.getElementById('driver-address').value = driver.address || '';
+            document.getElementById('driver-hire-date').value = driver.hireDate ? driver.hireDate.split('T')[0] : '';
+            document.getElementById('driver-dob').value = driver.dateOfBirth ? driver.dateOfBirth.split('T')[0] : '';
+            document.getElementById('driver-emergency-contact').value = driver.emergencyContact || '';
+            document.getElementById('driver-emergency-phone').value = driver.emergencyPhone || '';
+            document.getElementById('driver-notes').value = driver.notes || '';
+
+            document.getElementById('add-driver-modal').style.display = 'flex';
+        }
+
+        async function deleteDriver(id) {
+            if (confirm('Are you sure you want to delete this driver?')) {
+                try {
+                    await driversAPI.deleteDriver(id);
+                    showNotification('Driver deleted successfully!', 'success');
+                    loadDrivers();
+                } catch (error) {
+                    showNotification('Failed to delete driver', 'error');
+                }
+            }
+        }
+
+        function refreshDrivers() {
+            showNotification('Refreshing data...', 'info');
+            loadDrivers();
+            loadAssignments();
+        }
+
+        function exportDrivers() {
+            showNotification('Exporting driver data...', 'info');
+        }
+
+        function changePage(dir) {
+            showNotification(`Pagination would be implemented with API pagination`, 'info');
+        }
+
+        // --- Assignments ---
+
+        async function showAddAssignmentModal() {
+            document.getElementById('add-assignment-modal').style.display = 'flex';
+            document.getElementById('add-assignment-form').reset();
+
+            try {
+                const [drivers, trips, vehicles] = await Promise.all([
+                    driversAPI.getAvailableDrivers(),
+                    schedulingAPI.getTrips(),
+                    fleetAPI.getVehicles()
+                ]);
+
+                const driverSelect = document.getElementById('assign-driver');
+                driverSelect.innerHTML = '<option value="">Select driver</option>';
+                drivers.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = d.name + ' (' + d.licenseNumber + ')';
+                    driverSelect.appendChild(opt);
+                });
+
+                const tripSelect = document.getElementById('assign-trip');
+                tripSelect.innerHTML = '<option value="">Select trip</option>';
+                trips.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.textContent = t.tripNumber + ' (' + (t.routeId || '') + ')';
+                    tripSelect.appendChild(opt);
+                });
+
+                const vehicleSelect = document.getElementById('assign-vehicle');
+                vehicleSelect.innerHTML = '<option value="">Select vehicle</option>';
+                vehicles.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.id;
+                    opt.textContent = (v.licensePlate || v.id) + ' - ' + (v.type || '');
+                    vehicleSelect.appendChild(opt);
+                });
+            } catch (error) {
+                console.error('Error loading dropdowns:', error);
+                showNotification('Failed to load assignment options', 'error');
+            }
+        }
+
+        function closeAddAssignmentModal() {
+            document.getElementById('add-assignment-modal').style.display = 'none';
+        }
+
+        async function createAssignment() {
+            const data = {
+                driverId: document.getElementById('assign-driver').value,
+                tripId: document.getElementById('assign-trip').value,
+                vehicleId: document.getElementById('assign-vehicle').value,
+                startTime: document.getElementById('assign-start').value,
+                endTime: document.getElementById('assign-end').value,
+                notes: document.getElementById('assign-notes').value,
+                status: 'ASSIGNED'
+            };
+
+            if (!data.driverId || !data.tripId || !data.vehicleId || !data.startTime || !data.endTime) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            try {
+                await driverAssignmentsAPI.createAssignment(data);
+                showNotification('Driver assigned successfully!', 'success');
+                closeAddAssignmentModal();
+                loadAssignments();
+                loadDrivers();
+            } catch (error) {
+                showNotification('Failed to create assignment', 'error');
+            }
+        }
+
+        async function assignmentCheckIn(id) {
+            try {
+                await driverAssignmentsAPI.checkIn(id);
+                showNotification('Driver checked in', 'success');
+                loadAssignments();
+            } catch (error) {
+                showNotification('Failed to check in', 'error');
+            }
+        }
+
+        async function assignmentCheckOut(id) {
+            try {
+                await driverAssignmentsAPI.checkOut(id);
+                showNotification('Driver checked out', 'success');
+                loadAssignments();
+            } catch (error) {
+                showNotification('Failed to check out', 'error');
+            }
+        }
+
+        async function assignmentCancel(id) {
+            if (confirm('Cancel this assignment?')) {
+                try {
+                    await driverAssignmentsAPI.cancel(id);
+                    showNotification('Assignment cancelled', 'success');
+                    loadAssignments();
+                } catch (error) {
+                    showNotification('Failed to cancel assignment', 'error');
+                }
+            }
+        }
+
+        async function deleteAssignment(id) {
+            if (confirm('Delete this assignment permanently?')) {
+                try {
+                    await driverAssignmentsAPI.deleteAssignment(id);
+                    showNotification('Assignment deleted', 'success');
+                    loadAssignments();
+                } catch (error) {
+                    showNotification('Failed to delete assignment', 'error');
+                }
+            }
+        }
+
+        function formatDateTime(dt) {
+            if (!dt) return 'N/A';
+            const d = new Date(dt);
+            return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('../sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

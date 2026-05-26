@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margova - Booking Management</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../assets/logo.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0c29">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .page-header {
+            background: var(--gradient-hero);
+            color: white;
+            padding: 3.5rem 2rem 3rem;
+            margin: -2rem -2rem 2rem -2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(102,126,234,0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(240,147,251,0.25) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        .page-header p {
+            opacity: 0.7;
+            font-size: 1.05rem;
+            font-weight: 300;
+            position: relative;
+        }
+        .booking-status, .payment-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-in_progress, .status-in-progress { background: #cce5ff; color: #004085; }
+        .status-completed { background: #d1ecf1; color: #0c5460; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .payment-paid { background: #d4edda; color: #155724; }
+        .payment-pending { background: #fff3cd; color: #856404; }
+        .payment-refunded { background: #d1ecf1; color: #0c5460; }
+        .payment-failed { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../assets/logo.svg" alt="Margova Logo">
+            <h1>Margova</h1>
+        </div>
+        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="fleet.html">Fleet</a></li>
+                <li><a href="routes.html">Routes</a></li>
+                <li><a href="schedules.html">Schedules</a></li>
+                <li><a href="drivers.html">Drivers</a></li>
+                <li><a href="bookings.html" class="active">Bookings</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <h1>🎫 Booking Management</h1>
+            <p>Manage customer bookings, reservations, and payments</p>
+        </section>
+
+        <div class="bookings-controls">
+            <button class="btn btn-primary" onclick="showAddBookingModal()">
+                <span>+</span> New Booking
+            </button>
+            <button class="btn btn-secondary" onclick="refreshBookings()">
+                <span>🔄</span> Refresh
+            </button>
+            <button class="btn btn-add" onclick="exportBookingsData()">
+                <span>📥</span> Export Data
+            </button>
+        </div>
+
+        <div class="booking-filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label" for="status-filter">Status</label>
+                    <select class="filter-select" id="status-filter" onchange="filterBookings()">
+                        <option value="">All</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="payment-filter">Payment Status</label>
+                    <select class="filter-select" id="payment-filter" onchange="filterBookings()">
+                        <option value="">All</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Refunded">Refunded</option>
+                        <option value="Failed">Failed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="booking-search">Search</label>
+                    <input type="text" class="filter-input" id="booking-search" placeholder="Search bookings..." onkeyup="filterBookings()">
+                </div>
+            </div>
+        </div>
+
+        <div class="bookings-table-container">
+            <table class="bookings-table">
+                <thead>
+                    <tr>
+                        <th>Booking #</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Pickup</th>
+                        <th>Dropoff</th>
+                        <th>Scheduled Date</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="bookings-table-body">
+                    <!-- Booking data will be populated here via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)" id="prev-page">Previous</button>
+            <span id="page-info">Page 1 of 1</span>
+            <button class="page-btn" onclick="changePage(1)" id="next-page">Next</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Margova. All rights reserved.</p>
+    </footer>
+
+    <!-- Add Booking Modal -->
+    <div id="add-booking-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Booking</h3>
+                <button class="btn-close" onclick="closeAddBookingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-booking-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="booking-customer-email">Customer Email</label>
+                            <input type="email" id="booking-customer-email" placeholder="Enter customer email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="booking-trip">Trip</label>
+                            <select id="booking-trip" required>
+                                <option value="">Select trip</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="booking-vehicle">Vehicle</label>
+                            <select id="booking-vehicle" required>
+                                <option value="">Select vehicle</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="booking-passengers">Number of Passengers</label>
+                            <input type="number" id="booking-passengers" min="1" value="1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="booking-pickup">Pickup Location</label>
+                            <input type="text" id="booking-pickup" placeholder="Enter pickup location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="booking-dropoff">Dropoff Location</label>
+                            <input type="text" id="booking-dropoff" placeholder="Enter dropoff location" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-datetime">Scheduled Date & Time</label>
+                        <input type="datetime-local" id="booking-datetime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-requests">Special Requests</label>
+                        <textarea id="booking-requests" rows="3" placeholder="Any special requests or notes..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBookingsData();
+            setupModalEvents();
+        });
+
+        let allBookings = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        async function loadBookingsData() {
+            try {
+                showLoadingState();
+                allBookings = await bookingsAPI.getBookings();
+                applyFilters();
+                updatePaginationInfo();
+            } catch (error) {
+                console.error('Error loading bookings data:', error);
+                showNotification('Failed to load bookings data', 'error');
+            }
+        }
+
+        function renderBookingsTable(bookings) {
+            const tbody = document.getElementById('bookings-table-body');
+            tbody.innerHTML = '';
+
+            if (bookings.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <div class="empty-state-icon">📋</div>
+                            <p>No bookings found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            bookings.forEach(booking => {
+                const tr = document.createElement('tr');
+                const status = (booking.status || 'Pending').toLowerCase().replace(/\s+/g, '-');
+                const paymentStatus = (booking.paymentStatus || 'Pending').toLowerCase();
+
+                tr.innerHTML = `
+                    <td><strong>${booking.bookingNumber || booking.id || 'N/A'}</strong></td>
+                    <td>${booking.customerName || booking.customerEmail || booking.customerId || 'N/A'}</td>
+                    <td>${booking.vehicleId || booking.vehicle || 'N/A'}</td>
+                    <td>${booking.pickupLocation || 'N/A'}</td>
+                    <td>${booking.dropoffLocation || 'N/A'}</td>
+                    <td>${booking.scheduledDate ? formatDate(booking.scheduledDate) : (booking.scheduledDate ? formatDateTime(booking.scheduledDate) : 'N/A')}</td>
+                    <td><span class="booking-status status-${status}">${booking.status || 'Pending'}</span></td>
+                    <td><span class="payment-status payment-${paymentStatus}">${booking.paymentStatus || 'Pending'}</span></td>
+                    <td class="action-buttons">${getActionButtons(booking)}</td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getActionButtons(booking) {
+            const id = booking.id || booking.bookingNumber || '';
+            const status = (booking.status || '').toUpperCase();
+            const paymentStatus = (booking.paymentStatus || '').toUpperCase();
+            let buttons = `
+                <button class="action-btn action-btn-view" onclick="viewBooking('${id}')" title="View Details">
+                    <span>👁️</span>
+                </button>
+            `;
+
+            // Show Pay Now button for pending payments
+            if (paymentStatus === 'PENDING' || paymentStatus === 'PARTIALLY_PAID') {
+                buttons += `
+                    <button class="action-btn action-btn-pay" onclick="showPaymentModal('${id}')" title="Pay Now">
+                        <span>💳</span> Pay
+                    </button>
+                `;
+            }
+
+            if (status === 'PENDING') {
+                buttons += `
+                    <button class="action-btn action-btn-confirm" onclick="confirmBooking('${id}')" title="Confirm Booking">
+                        <span>✓</span>
+                    </button>
+                    <button class="action-btn action-btn-cancel" onclick="cancelBooking('${id}')" title="Cancel Booking">
+                        <span>✕</span>
+                    </button>
+                `;
+            } else if (status === 'CONFIRMED' || status === 'IN_PROGRESS') {
+                buttons += `
+                    <button class="action-btn action-btn-cancel" onclick="cancelBooking('${id}')" title="Cancel Booking">
+                        <span>✕</span>
+                    </button>
+                `;
+            }
+
+            buttons += `
+                <button class="action-btn action-btn-delete" onclick="deleteBooking('${id}')" title="Delete Booking">
+                    <span>🗑️</span>
+                </button>
+            `;
+
+            return buttons;
+        }
+
+        function showLoadingState() {
+            const tbody = document.getElementById('bookings-table-body');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="9">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>Loading bookings data...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function updatePaginationInfo() {
+            const totalPages = Math.ceil(allBookings.length / itemsPerPage) || 1;
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prev-page').disabled = currentPage === 1;
+            document.getElementById('next-page').disabled = currentPage === totalPages;
+        }
+
+        function changePage(direction) {
+            const totalPages = Math.ceil(allBookings.length / itemsPerPage) || 1;
+            const newPage = currentPage + direction;
+            if (newPage < 1 || newPage > totalPages) return;
+            currentPage = newPage;
+            applyFilters();
+        }
+
+        function filterBookings() {
+            currentPage = 1;
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const statusFilter = document.getElementById('status-filter').value.toLowerCase();
+            const paymentFilter = document.getElementById('payment-filter').value.toLowerCase();
+            const searchTerm = document.getElementById('booking-search').value.toLowerCase();
+
+            let filtered = allBookings.filter(booking => {
+                const status = (booking.status || '').toLowerCase();
+                const payment = (booking.paymentStatus || '').toLowerCase();
+                if (statusFilter && status !== statusFilter) return false;
+                if (paymentFilter && payment !== paymentFilter) return false;
+                if (searchTerm) {
+                    const searchFields = [
+                        booking.bookingNumber, booking.id, booking.customerName,
+                        booking.customerEmail, booking.pickupLocation, booking.dropoffLocation,
+                        booking.vehicleId, booking.vehicle
+                    ].filter(Boolean).join(' ').toLowerCase();
+                    if (!searchFields.includes(searchTerm)) return false;
+                }
+                return true;
+            });
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const pageItems = filtered.slice(start, start + itemsPerPage);
+            renderBookingsTable(pageItems);
+            updatePaginationInfo();
+        }
+
+        function showAddBookingModal() {
+            document.getElementById('add-booking-modal').style.display = 'flex';
+            document.getElementById('add-booking-form').reset();
+            populateModalDropdowns();
+        }
+
+        function closeAddBookingModal() {
+            document.getElementById('add-booking-modal').style.display = 'none';
+        }
+
+        async function populateModalDropdowns() {
+            const tripSelect = document.getElementById('booking-trip');
+            const vehicleSelect = document.getElementById('booking-vehicle');
+
+            tripSelect.innerHTML = '<option value="">Select trip</option>';
+            vehicleSelect.innerHTML = '<option value="">Select vehicle</option>';
+
+            try {
+                const [trips, vehicles] = await Promise.all([
+                    schedulingAPI.getTrips(),
+                    fleetAPI.getVehicles()
+                ]);
+
+                trips.forEach(trip => {
+                    const opt = document.createElement('option');
+                    opt.value = trip.id || trip.tripNumber;
+                    opt.textContent = `Trip ${trip.tripNumber || trip.id} - ${trip.routeId || ''}`;
+                    tripSelect.appendChild(opt);
+                });
+
+                vehicles.forEach(vehicle => {
+                    const opt = document.createElement('option');
+                    opt.value = vehicle.id || vehicle.licensePlate;
+                    opt.textContent = `${vehicle.licensePlate || vehicle.id} (${vehicle.type || 'Vehicle'})`;
+                    vehicleSelect.appendChild(opt);
+                });
+            } catch (error) {
+                console.error('Error populating dropdowns:', error);
+            }
+        }
+
+        function setupModalEvents() {
+            const modal = document.getElementById('add-booking-modal');
+
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeAddBookingModal();
+                }
+            });
+
+            document.getElementById('add-booking-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                addBooking();
+            });
+        }
+
+        async function addBooking() {
+            const formData = {
+                customerEmail: document.getElementById('booking-customer-email').value,
+                tripId: document.getElementById('booking-trip').value,
+                vehicleId: document.getElementById('booking-vehicle').value,
+                pickupLocation: document.getElementById('booking-pickup').value,
+                dropoffLocation: document.getElementById('booking-dropoff').value,
+                scheduledDate: document.getElementById('booking-datetime').value,
+                numberOfPassengers: parseInt(document.getElementById('booking-passengers').value) || 1,
+                specialRequests: document.getElementById('booking-requests').value,
+                status: 'Pending',
+                paymentStatus: 'Pending'
+            };
+
+            if (!formData.customerEmail || !formData.pickupLocation || !formData.dropoffLocation || !formData.scheduledDate) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            try {
+                await bookingsAPI.createBooking(formData);
+                showNotification('Booking created successfully!', 'success');
+                closeAddBookingModal();
+                loadBookingsData();
+            } catch (error) {
+                showNotification('Failed to create booking', 'error');
+            }
+        }
+
+        async function confirmBooking(bookingId) {
+            try {
+                const booking = allBookings.find(b => (b.id || b.bookingNumber) == bookingId);
+                if (booking) {
+                    await bookingsAPI.updateBooking(bookingId, { ...booking, status: 'Confirmed' });
+                } else {
+                    await bookingsAPI.confirmBooking(bookingId);
+                }
+                showNotification('Booking confirmed successfully!', 'success');
+                loadBookingsData();
+            } catch (error) {
+                showNotification('Failed to confirm booking', 'error');
+            }
+        }
+
+        async function cancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+            try {
+                const booking = allBookings.find(b => (b.id || b.bookingNumber) == bookingId);
+                if (booking) {
+                    await bookingsAPI.updateBooking(bookingId, { ...booking, status: 'Cancelled' });
+                } else {
+                    await bookingsAPI.cancelBooking(bookingId);
+                }
+                showNotification('Booking cancelled successfully!', 'success');
+                loadBookingsData();
+            } catch (error) {
+                showNotification('Failed to cancel booking', 'error');
+            }
+        }
+
+        async function deleteBooking(bookingId) {
+            if (!confirm('Are you sure you want to delete this booking?')) return;
+            try {
+                await bookingsAPI.deleteBooking(bookingId);
+                showNotification('Booking deleted successfully!', 'success');
+                loadBookingsData();
+            } catch (error) {
+                showNotification('Failed to delete booking', 'error');
+            }
+        }
+
+        function viewBooking(bookingId) {
+            showNotification(`Viewing details for booking ${bookingId}`, 'info');
+        }
+
+        function refreshBookings() {
+            showNotification('Refreshing bookings data...', 'info');
+            loadBookingsData();
+        }
+
+        function exportBookingsData() {
+            showNotification('Exporting bookings data...', 'info');
+        }
+
+        // ===================== PAYMENT INTEGRATION =====================
+
+        let currentPaymentBooking = null;
+        let supportedGateways = [];
+
+        // Load supported gateways on page load
+        async function loadGateways() {
+            try {
+                supportedGateways = await paymentsAPI.getSupportedGateways();
+            } catch (e) {
+                supportedGateways = [
+                    { id: 'PHONEPE', name: 'PhonePe', icon: '📱', popular: true },
+                    { id: 'PAYTM', name: 'Paytm', icon: '🅿️', popular: true },
+                    { id: 'GPAY', name: 'Google Pay', icon: '💰', popular: true },
+                    { id: 'BHIM_UPI', name: 'BHIM UPI', icon: '🏦', popular: false },
+                    { id: 'PAYPAL', name: 'PayPal', icon: '🌐', popular: false },
+                    { id: 'CARD', name: 'Credit/Debit Card', icon: '💳', popular: false }
+                ];
+            }
+        }
+
+        // Show payment modal for a booking
+        async function showPaymentModal(bookingId) {
+            const booking = allBookings.find(b => (b.id || b.bookingNumber) == bookingId);
+            if (!booking) {
+                showNotification('Booking not found', 'error');
+                return;
+            }
+
+            currentPaymentBooking = booking;
+            const id = booking.id || booking.bookingNumber;
+
+            document.getElementById('payment-booking-number').textContent = booking.bookingNumber || id;
+            document.getElementById('payment-amount').textContent = formatCurrency(booking.totalPrice || 0);
+            document.getElementById('payment-modal').style.display = 'flex';
+
+            await loadGateways();
+            renderGatewayOptions();
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').style.display = 'none';
+            currentPaymentBooking = null;
+        }
+
+        function renderGatewayOptions() {
+            const container = document.getElementById('payment-gateway-options');
+            container.innerHTML = '';
+
+            supportedGateways.forEach((gw, index) => {
+                const card = document.createElement('div');
+                card.className = 'gateway-card' + (index === 0 ? ' selected' : '');
+                card.dataset.gateway = gw.id;
+                card.onclick = () => selectGateway(gw.id);
+
+                card.innerHTML = `
+                    <span class="gateway-icon">${gw.icon}</span>
+                    <span class="gateway-name">${gw.name}</span>
+                    ${gw.popular ? '<span class="gateway-badge">Popular</span>' : ''}
+                    <span class="gateway-check">✓</span>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Select first gateway by default
+            if (supportedGateways.length > 0) {
+                document.getElementById('selected-gateway').value = supportedGateways[0].id;
+            }
+        }
+
+        function selectGateway(gatewayId) {
+            document.querySelectorAll('.gateway-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`.gateway-card[data-gateway="${gatewayId}"]`)?.classList.add('selected');
+            document.getElementById('selected-gateway').value = gatewayId;
+
+            // Show UPI input for UPI-based gateways
+            const upiGateways = ['PHONEPE', 'PAYTM', 'GPAY', 'BHIM_UPI'];
+            const upiGroup = document.getElementById('upi-input-group');
+            if (upiGateways.includes(gatewayId)) {
+                upiGroup.style.display = 'block';
+            } else {
+                upiGroup.style.display = 'none';
+            }
+        }
+
+        async function processPayment() {
+            if (!currentPaymentBooking) return;
+
+            const gateway = document.getElementById('selected-gateway').value;
+            const upiId = document.getElementById('payment-upi-id').value;
+            const btn = document.getElementById('pay-now-btn');
+            const btnText = document.getElementById('pay-now-btn-text');
+            const errorDiv = document.getElementById('payment-error');
+
+            errorDiv.style.display = 'none';
+
+            // Validate UPI for UPI-based gateways
+            const upiGateways = ['PHONEPE', 'PAYTM', 'GPAY', 'BHIM_UPI'];
+            if (upiGateways.includes(gateway) && !upiId) {
+                errorDiv.textContent = 'Please enter your UPI ID for ' + gateway + ' payment';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="payment-spinner"></span> Processing...';
+
+            // Show processing state
+            document.getElementById('payment-gateway-selection').style.display = 'none';
+            document.getElementById('payment-processing').style.display = 'block';
+
+            const booking = currentPaymentBooking;
+            const id = booking.id || booking.bookingNumber;
+
+            try {
+                // Step 1: Initiate payment
+                const initiateResult = await paymentsAPI.initiatePayment({
+                    bookingId: id,
+                    bookingNumber: booking.bookingNumber || id,
+                    customerId: booking.customerId || '',
+                    customerEmail: booking.customerEmail || booking.customerId || '',
+                    gateway: gateway,
+                    amount: booking.totalPrice || 0,
+                    upiId: upiId
+                });
+
+                // Simulate payment processing delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Step 2: Verify payment
+                const verifyResult = await paymentsAPI.verifyPayment(initiateResult.gatewayTransactionId);
+
+                // Show result
+                document.getElementById('payment-processing').style.display = 'none';
+                document.getElementById('payment-result').style.display = 'block';
+
+                if (verifyResult.success) {
+                    document.getElementById('payment-result-icon').textContent = '✅';
+                    document.getElementById('payment-result-title').textContent = 'Payment Successful!';
+                    document.getElementById('payment-result-message').innerHTML = `
+                        <p>Transaction ID: <strong>${verifyResult.transactionId}</strong></p>
+                        <p>Amount: <strong>${formatCurrency(verifyResult.amount || booking.totalPrice)}</strong></p>
+                        <p>Gateway: <strong>${gateway}</strong></p>
+                    `;
+                    document.getElementById('payment-result-icon').className = 'payment-result-icon success';
+
+                    // Update booking payment status
+                    try {
+                        await bookingsAPI.updatePaymentStatus?.(id, 'PAID');
+                    } catch (e) {}
+                } else {
+                    document.getElementById('payment-result-icon').textContent = '❌';
+                    document.getElementById('payment-result-title').textContent = 'Payment Failed';
+                    document.getElementById('payment-result-message').innerHTML = `
+                        <p>${verifyResult.message || 'Transaction declined. Please try again.'}</p>
+                    `;
+                    document.getElementById('payment-result-icon').className = 'payment-result-icon failed';
+                }
+            } catch (error) {
+                document.getElementById('payment-processing').style.display = 'none';
+                document.getElementById('payment-result').style.display = 'block';
+                document.getElementById('payment-result-icon').textContent = '❌';
+                document.getElementById('payment-result-title').textContent = 'Payment Failed';
+                document.getElementById('payment-result-message').innerHTML = `
+                    <p>Network error. Please try again.</p>
+                `;
+                document.getElementById('payment-result-icon').className = 'payment-result-icon failed';
+            }
+
+            btn.disabled = false;
+            btnText.textContent = 'Pay Now';
+        }
+
+        function resetPaymentModal() {
+            document.getElementById('payment-gateway-selection').style.display = 'block';
+            document.getElementById('payment-processing').style.display = 'none';
+            document.getElementById('payment-result').style.display = 'none';
+            document.getElementById('payment-error').style.display = 'none';
+            document.getElementById('payment-upi-id').value = '';
+            document.getElementById('pay-now-btn').disabled = false;
+            document.getElementById('pay-now-btn-text').textContent = 'Pay Now';
+        }
+
+        function closePaymentAndRefresh() {
+            closePaymentModal();
+            resetPaymentModal();
+            loadBookingsData();
+        }
+
+        // Close payment modal on outside click
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('payment-modal');
+            if (e.target === modal) closePaymentAndRefresh();
+        });
+    </script>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content payment-modal-content">
+            <div class="modal-header">
+                <h3>💳 Payment</h3>
+                <button class="btn-close" onclick="closePaymentAndRefresh()">&times;</button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Gateway Selection -->
+                <div id="payment-gateway-selection">
+                    <div class="payment-booking-info">
+                        <span>Booking: <strong id="payment-booking-number">-</strong></span>
+                        <span>Amount: <strong id="payment-amount">-</strong></span>
+                    </div>
+                    <div class="payment-section-title">Select Payment Method</div>
+                    <div id="payment-gateway-options" class="gateway-grid"></div>
+                    <div id="upi-input-group" class="form-group" style="display:block">
+                        <label for="payment-upi-id">UPI ID (e.g., name@upi)</label>
+                        <input type="text" id="payment-upi-id" placeholder="Enter your UPI ID" value="">
+                    </div>
+                    <input type="hidden" id="selected-gateway" value="PHONEPE">
+                    <div id="payment-error" class="payment-error"></div>
+                    <button class="btn btn-primary btn-block" id="pay-now-btn" onclick="processPayment()">
+                        <span id="pay-now-btn-text">Pay Now</span>
+                    </button>
+                </div>
+
+                <!-- Processing -->
+                <div id="payment-processing" style="display:none">
+                    <div class="payment-processing-animation">
+                        <div class="payment-spinner-large"></div>
+                        <p>Processing your payment...</p>
+                        <p class="payment-processing-sub">Please don't close this window</p>
+                    </div>
+                </div>
+
+                <!-- Result -->
+                <div id="payment-result" style="display:none">
+                    <div id="payment-result-icon" class="payment-result-icon"></div>
+                    <h3 id="payment-result-title"></h3>
+                    <div id="payment-result-message" class="payment-result-message"></div>
+                    <button class="btn btn-primary btn-block" onclick="closePaymentAndRefresh()" style="margin-top:1rem">
+                        Done
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Styles -->
+    <style>
+        .payment-modal-content {
+            max-width: 500px;
+        }
+        .payment-booking-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+        .payment-section-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+        .gateway-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .gateway-card {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .gateway-card:hover {
+            border-color: #6a11cb;
+            background: #f3f0ff;
+        }
+        .gateway-card.selected {
+            border-color: #6a11cb;
+            background: #ede7f6;
+        }
+        .gateway-icon {
+            font-size: 1.8rem;
+        }
+        .gateway-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        .gateway-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #2ecc71;
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .gateway-check {
+            margin-left: auto;
+            color: #6a11cb;
+            font-weight: 700;
+            opacity: 0;
+        }
+        .gateway-card.selected .gateway-check {
+            opacity: 1;
+        }
+        .payment-error {
+            background: #ffebee;
+            color: #f44336;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: none;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .payment-processing-animation {
+            text-align: center;
+            padding: 2rem;
+        }
+        .payment-processing-animation p {
+            margin-top: 1rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        .payment-processing-sub {
+            font-size: 0.85rem;
+            color: #7f8c8d !important;
+            font-weight: 400 !important;
+        }
+        .payment-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-left-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 0.5rem;
+        }
+        .payment-spinner-large {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #e9ecef;
+            border-left-color: #6a11cb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        .payment-result-icon {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .payment-result-icon.success {
+            animation: popIn 0.5s ease;
+        }
+        .payment-result-icon.failed {
+            animation: shake 0.5s ease;
+        }
+        .payment-result-message {
+            text-align: center;
+            color: #555;
+            font-size: 0.95rem;
+        }
+        .payment-result-message p {
+            margin: 0.25rem 0;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        @media (max-width: 768px) {
+            .gateway-grid {
+                grid-template-columns: 1fr;
+            }
+            .payment-booking-info {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/map.js"></script>
+    <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('../sw.js').catch(()=>{});}</script>
+</body>

@@ -1,0 +1,16 @@
+# Render Blueprint — one-click deploy for Margova backend
+services:
+  - type: web
+    name: margova-backend
+    env: docker
+    repo: https://github.com/YOUR_USERNAME/YOUR_REPO
+    branch: main
+    dockerfilePath: backend/Dockerfile
+    healthCheckPath: /swagger-ui.html
+    envVars:
+      - key: MONGODB_URI
+        sync: false  # user sets this in Render dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 8080

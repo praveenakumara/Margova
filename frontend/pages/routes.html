@@ -6,288 +6,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Margova - Route Management</title>
     <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../assets/logo.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0c29">
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="../css/responsive.css">
     <style>
-        /* Route management specific styles */
-        .routes-header {
-            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+        .page-header {
+            background: var(--gradient-hero);
             color: white;
-            padding: 2rem;
-            border-radius: 0 0 20px 20px;
-            margin-bottom: 2rem;
+            padding: 3.5rem 2rem 3rem;
+            margin: -2rem -2rem 2rem -2rem;
             text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .routes-header h1 {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .routes-header p {
-            opacity: 0.9;
-            font-size: 1.1rem;
-        }
-        
-        .routes-controls {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.95rem;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.4);
-        }
-        
-        .btn-secondary {
-            background: #f8f9fa;
-            color: #2c3e50;
-            border: 1px solid #e9ecef;
-        }
-        
-        .btn-secondary:hover {
-            background: #e9ecef;
-            transform: translateY(-2px);
-        }
-        
-        .btn-add {
-            background: #2ecc71;
-            color: white;
-        }
-        
-        .btn-add:hover {
-            background: #27ae60;
-            transform: translateY(-2px);
-        }
-        
-        .route-filters {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        
-        .filter-group {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            align-items: end;
-        }
-        
-        .filter-label {
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 0.5rem;
-        }
-        
-        .filter-input, .filter-select {
-            padding: 0.75rem;
-            border: 1px solid #e9ecef;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            width: 200px;
-        }
-        
-        .routes-table-container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
             overflow: hidden;
-            margin-bottom: 2rem;
         }
-        
-        .routes-table {
-            width: 100%;
-            border-collapse: collapse;
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(102,126,234,0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(240,147,251,0.25) 0%, transparent 50%);
+            pointer-events: none;
         }
-        
-        .routes-table th {
-            background: #f8f9fa;
-            padding: 1.25rem 1.5rem;
-            text-align: left;
-            font-weight: 600;
-            color: #2c3e50;
-            border-bottom: 2px solid #e9ecef;
-            font-size: 0.95rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
         }
-        
-        .routes-table td {
-            padding: 1.25rem 1.5rem;
-            border-bottom: 1px solid #f1f3f5;
+        .page-header p {
+            opacity: 0.7;
+            font-size: 1.05rem;
+            font-weight: 300;
+            position: relative;
         }
-        
-        .routes-table tr:hover {
-            background-color: #f8f9fa;
-        }
-        
         .route-status {
             display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
+            padding: 0.25rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        
-        .status-active {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .status-inactive {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
+        .status-active { background: #d4edda; color: #155724; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
         .distance-badge {
-            background: #e3f2fd;
-            color: #1976d2;
-            padding: 0.25rem 0.75rem;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 0.5rem;
-        }
-        
-        .action-btn {
-            padding: 0.5rem 0.75rem;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-        
-        .action-btn-view {
-            background: #e3f2fd;
-            color: #1976d2;
-        }
-        
-        .action-btn-view:hover {
-            background: #bbdefb;
-        }
-        
-        .action-btn-edit {
-            background: #fff8e1;
-            color: #ff9800;
-        }
-        
-        .action-btn-edit:hover {
-            background: #ffecb3;
-        }
-        
-        .action-btn-delete {
-            background: #ffebee;
-            color: #f44336;
-        }
-        
-        .action-btn-delete:hover {
-            background: #ffcdd2;
-        }
-        
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: #7f8c8d;
-        }
-        
-        .empty-state-icon {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            opacity: 0.3;
-        }
-        
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 2rem;
-            flex-wrap: wrap;
-        }
-        
-        .page-btn {
-            padding: 0.5rem 1rem;
-            border: 1px solid #e9ecef;
-            background: white;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        .page-btn:hover {
-            background: #f8f9fa;
-            border-color: #dee2e6;
-        }
-        
-        .page-btn.active {
-            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
-            border: none;
-        }
-        
-        .page-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        @media (max-width: 768px) {
-            .routes-controls {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            
-            .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            
-            .filter-group {
-                flex: 1 1 150px;
-            }
-            
-            .routes-table {
-                display: block;
-                overflow-x: auto;
-            }
-            
-            .action-buttons {
-                flex-wrap: wrap;
-            }
+            padding: 0.2rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
         }
     </style>
 </head>
@@ -308,6 +85,7 @@
                 <li><a href="fleet.html">Fleet</a></li>
                 <li><a href="routes.html" class="active">Routes</a></li>
                 <li><a href="schedules.html">Schedules</a></li>
+                <li><a href="drivers.html">Drivers</a></li>
                 <li><a href="bookings.html">Bookings</a></li>
                 <li><a href="customers.html">Customers</a></li>
                 <li><a href="reports.html">Reports</a></li>
@@ -316,8 +94,8 @@
     </header>
     
     <main>
-        <section class="routes-header">
-            <h1>Route Management</h1>
+        <section class="page-header">
+            <h1>🛣️ Route Management</h1>
             <p>Plan, optimize, and manage transportation routes efficiently</p>
         </section>
         
@@ -426,9 +204,100 @@
         </div>
     </div>
     
+    <!-- Route Map Modal -->
+    <div id="route-map-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="route-map-title">Route Map</h3>
+                <button class="btn-close" onclick="closeRouteMapModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="route-map-container" class="map-container"></div>
+                <div class="route-map-info" id="route-map-info">
+                    <div class="route-map-stats">
+                        <div class="route-stat"><strong>Origin:</strong> <span id="route-map-origin">-</span></div>
+                        <div class="route-stat"><strong>Destination:</strong> <span id="route-map-destination">-</span></div>
+                        <div class="route-stat"><strong>Distance:</strong> <span id="route-map-distance">-</span> km</div>
+                        <div class="route-stat"><strong>Est. Duration:</strong> <span id="route-map-duration">-</span> min</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
     <script src="../js/utils.js"></script>
+    <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/main.js"></script>
+    <script src="../js/map.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('../sw.js').catch(() => {});
+        }
+    </script>
+    <style>
+        .map-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .route-map-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .route-map-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        .route-stat {
+            font-size: 0.95rem;
+            color: #2c3e50;
+        }
+        .modal-lg {
+            max-width: 800px;
+        }
+        .map-error, .map-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #7f8c8d;
+            text-align: center;
+            padding: 2rem;
+        }
+        .map-error-icon, .map-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        .map-info {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            min-width: 180px;
+        }
+        .map-info h4 {
+            margin: 0 0 5px;
+            color: #2c3e50;
+        }
+        .map-info p {
+            margin: 2px 0;
+            color: #555;
+        }
+        @media (max-width: 768px) {
+            .map-container {
+                height: 300px;
+            }
+            .route-map-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
     <script>
         // Route management specific JavaScript
         
@@ -441,58 +310,18 @@
         async function loadRoutesData() {
             try {
                 showLoadingState();
-                
-                // Mock data for demo - in real app, this would come from API
-                const routes = [
-                    {
-                        id: "RT-001",
-                        name: "Downtown Express",
-                        start: "City Center",
-                        end: "Airport Terminal",
-                        distance: 25.5,
-                        time: "35 min",
-                        status: "Active"
-                    },
-                    {
-                        id: "RT-002",
-                        name: "Suburban Loop",
-                        start: "North Suburb",
-                        end: "South Suburb",
-                        distance: 42.3,
-                        time: "55 min",
-                        status: "Active"
-                    },
-                    {
-                        id: "RT-003",
-                        name: "Industrial Corridor",
-                        start: "Factory District",
-                        end: "Logistics Hub",
-                        distance: 18.7,
-                        time: "25 min",
-                        status: "Active"
-                    },
-                    {
-                        id: "RT-004",
-                        name: "University Shuttle",
-                        start: "Main Campus",
-                        end: "North Campus",
-                        distance: 8.2,
-                        time: "15 min",
-                        status: "Inactive"
-                    },
-                    {
-                        id: "RT-005",
-                        name: "Coastal Route",
-                        start: "Harbor Front",
-                        end: "Beach Resort",
-                        distance: 56.8,
-                        time: "1h 10m",
-                        status: "Active"
-                    }
-                ];
-                
-                renderRoutesTable(routes);
-                updatePaginationInfo(1, 3);
+                const routes = await routesAPI.getRoutes();
+                const formattedRoutes = routes.map(r => ({
+                    id: r.name || r.id,
+                    name: r.name || 'Unnamed Route',
+                    start: r.origin || 'N/A',
+                    end: r.destination || 'N/A',
+                    distance: r.distance || 0,
+                    time: r.estimatedDuration ? Math.round(r.estimatedDuration) + ' min' : 'N/A',
+                    status: r.status === 'ACTIVE' ? 'Active' : 'Inactive'
+                }));
+                renderRoutesTable(formattedRoutes);
+                updatePaginationInfo(1, Math.ceil(routes.length / 10) || 1);
             } catch (error) {
                 console.error('Error loading routes data:', error);
                 showNotification('Failed to load routes data', 'error');
@@ -530,6 +359,9 @@
                     <td class="action-buttons">
                         <button class="action-btn action-btn-view" onclick="viewRouteDetails('${route.id}')" title="View Details">
                             <span>👁️</span>
+                        </button>
+                        <button class="action-btn action-btn-map" onclick="showRouteOnMapModal('${route.id}')" title="View on Map">
+                            <span>🗺️</span>
                         </button>
                         <button class="action-btn action-btn-edit" onclick="editRoute('${route.id}')" title="Edit Route">
                             <span>✏️</span>
@@ -611,27 +443,34 @@
         }
         
         // Add route
-        function addRoute() {
+        async function addRoute() {
             const formData = {
-                id: document.getElementById('route-id').value,
                 name: document.getElementById('route-name').value,
-                start: document.getElementById('start-location').value,
-                end: document.getElementById('end-location').value,
+                origin: document.getElementById('start-location').value,
+                destination: document.getElementById('end-location').value,
                 distance: parseFloat(document.getElementById('distance').value),
-                time: document.getElementById('estimated-time').value,
-                status: document.getElementById('route-status').value
+                estimatedDuration: parseInt(document.getElementById('estimated-time').value) || 0,
+                basePrice: 10,
+                pricePerKm: 2,
+                description: document.getElementById('route-name').value + ' route',
+                waypoints: [],
+                dailyTrips: 1
             };
             
             // Validate form
-            if (!formData.id || !formData.name || !formData.start || !formData.end || !formData.distance || !formData.time || !formData.status) {
+            if (!formData.name || !formData.origin || !formData.destination || !formData.distance) {
                 showNotification('Please fill in all required fields', 'error');
                 return;
             }
             
-            // In real app, this would call API
-            showNotification('Route added successfully!', 'success');
-            closeAddRouteModal();
-            loadRoutesData(); // Refresh the table
+            try {
+                await routesAPI.createRoute(formData);
+                showNotification('Route added successfully!', 'success');
+                closeAddRouteModal();
+                loadRoutesData();
+            } catch (error) {
+                showNotification('Failed to add route', 'error');
+            }
         }
         
         // View route details
@@ -645,10 +484,15 @@
         }
         
         // Delete route
-        function deleteRoute(routeId) {
+        async function deleteRoute(routeId) {
             if (confirm(`Are you sure you want to delete route ${routeId}?`)) {
-                showNotification(`Route ${routeId} deleted successfully!`, 'success');
-                loadRoutesData(); // Refresh the table
+                try {
+                    await routesAPI.deleteRoute(routeId);
+                    showNotification(`Route ${routeId} deleted successfully!`, 'success');
+                    loadRoutesData();
+                } catch (error) {
+                    showNotification('Failed to delete route', 'error');
+                }
             }
         }
         
@@ -658,11 +502,79 @@
             loadRoutesData();
         }
         
-        // Export routes data
-        function exportRoutesData() {
-            showNotification('Exporting routes data...', 'info');
-            // In real app, this would generate and download CSV/Excel file
+        // Show route on map modal
+        async function showRouteOnMapModal(routeId) {
+            try {
+                const route = await routesAPI.getRoute(routeId);
+                
+                document.getElementById('route-map-title').textContent = `${route.name} - Route Map`;
+                document.getElementById('route-map-origin').textContent = route.origin || 'N/A';
+                document.getElementById('route-map-destination').textContent = route.destination || 'N/A';
+                document.getElementById('route-map-distance').textContent = route.distance || 'N/A';
+                document.getElementById('route-map-duration').textContent = route.estimatedDuration || 'N/A';
+                
+                document.getElementById('route-map-modal').style.display = 'flex';
+                
+                // Show map with a small delay to ensure modal is rendered
+                setTimeout(async () => {
+                    const container = document.getElementById('route-map-container');
+                    
+                    // Geocode the origin and destination
+                    let originCoords = null;
+                    let destinationCoords = null;
+                    
+                    try {
+                        originCoords = await geocodeAddress(route.origin);
+                    } catch (e) {
+                        // If geocoding fails, use a default offset
+                        originCoords = { lat: 40.7128, lng: -74.0060 };
+                    }
+                    
+                    try {
+                        destinationCoords = await geocodeAddress(route.destination);
+                    } catch (e) {
+                        destinationCoords = { lat: originCoords.lat + 0.05, lng: originCoords.lng + 0.05 };
+                    }
+                    
+                    // If there are waypoints, try to geocode them too
+                    let waypointsCoords = [];
+                    if (route.waypoints && route.waypoints.length > 0) {
+                        for (const wp of route.waypoints) {
+                            try {
+                                const coords = await geocodeAddress(wp);
+                                waypointsCoords.push(coords);
+                            } catch (e) {
+                                // Skip failed geocodes
+                            }
+                        }
+                    }
+                    
+                    await showRouteOnMap('route-map-container', {
+                        originCoords: originCoords,
+                        destinationCoords: destinationCoords,
+                        waypointsCoords: waypointsCoords,
+                        originName: route.origin,
+                        destinationName: route.destination
+                    });
+                }, 300);
+            } catch (error) {
+                console.error('Error loading route map:', error);
+                showNotification('Failed to load route map', 'error');
+            }
         }
+        
+        // Close route map modal
+        function closeRouteMapModal() {
+            document.getElementById('route-map-modal').style.display = 'none';
+        }
+        
+        // Close map modal on outside click
+        window.addEventListener('click', (e) => {
+            const mapModal = document.getElementById('route-map-modal');
+            if (e.target === mapModal) {
+                closeRouteMapModal();
+            }
+        });
     </script>
 </body>
 </html>

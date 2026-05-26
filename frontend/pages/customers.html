@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margova - Customer Management</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../assets/logo.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0c29">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        .page-header {
+            background: var(--gradient-hero);
+            color: white;
+            padding: 3.5rem 2rem 3rem;
+            margin: -2rem -2rem 2rem -2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(102,126,234,0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(240,147,251,0.25) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        .page-header p {
+            opacity: 0.7;
+            font-size: 1.05rem;
+            font-weight: 300;
+            position: relative;
+        }
+        .customer-status, .type-badge {
+            display: inline-block;
+            padding: 0.25rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
+        .type-individual { background: #e3f2fd; color: #1976d2; }
+        .type-corporate { background: #fff3cd; color: #856404; }
+        .type-government { background: #f3e5f5; color: #7b1fa2; }
+        .form-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .form-row .form-group { flex: 1; min-width: 200px; }
+        @media (max-width: 768px) { .form-row { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../assets/logo.svg" alt="Margova Logo">
+            <h1>Margova</h1>
+        </div>
+        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="fleet.html">Fleet</a></li>
+                <li><a href="routes.html">Routes</a></li>
+                <li><a href="schedules.html">Schedules</a></li>
+                <li><a href="drivers.html">Drivers</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="customers.html" class="active">Customers</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <h1>👥 Customer Management</h1>
+            <p>Manage your client base, track engagement, and build relationships</p>
+        </section>
+
+        <div class="customers-controls">
+            <button class="btn btn-primary" onclick="showAddCustomerModal()">
+                <span>+</span> Add Customer
+            </button>
+            <button class="btn btn-secondary" onclick="refreshCustomers()">
+                <span>🔄</span> Refresh
+            </button>
+            <button class="btn btn-add" onclick="exportCustomersData()">
+                <span>📥</span> Export Data
+            </button>
+        </div>
+
+        <div class="customer-filters">
+            <div class="filter-group">
+                <div class="filter-group">
+                    <label class="filter-label" for="customer-type-filter">Customer Type</label>
+                    <select class="filter-select" id="customer-type-filter" onchange="filterCustomers()">
+                        <option value="">All</option>
+                        <option value="Individual">Individual</option>
+                        <option value="Corporate">Corporate</option>
+                        <option value="Government">Government</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="customer-search">Search</label>
+                    <input type="text" class="filter-input" id="customer-search" placeholder="Search customers..." onkeyup="filterCustomers()">
+                </div>
+            </div>
+        </div>
+
+        <div class="customers-table-container">
+            <table class="customers-table">
+                <thead>
+                    <tr>
+                        <th>Customer Number</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Type</th>
+                        <th>Total Bookings</th>
+                        <th>Total Spent</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="customers-table-body">
+                    <!-- Customer data will be populated here via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)" id="prev-page">Previous</button>
+            <span id="page-info">Page 1 of 1</span>
+            <button class="page-btn" onclick="changePage(1)" id="next-page">Next</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Margova. All rights reserved.</p>
+    </footer>
+
+    <!-- Add Customer Modal -->
+    <div id="add-customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Customer</h3>
+                <button class="btn-close" onclick="closeAddCustomerModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-customer-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer-first-name">First Name</label>
+                            <input type="text" id="customer-first-name" placeholder="Enter first name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-last-name">Last Name</label>
+                            <input type="text" id="customer-last-name" placeholder="Enter last name" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer-email">Email</label>
+                            <input type="email" id="customer-email" placeholder="Enter email address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-phone">Phone</label>
+                            <input type="tel" id="customer-phone" placeholder="Enter phone number" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-address">Address</label>
+                        <input type="text" id="customer-address" placeholder="Enter street address">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer-city">City</label>
+                            <input type="text" id="customer-city" placeholder="Enter city">
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-state">State</label>
+                            <input type="text" id="customer-state" placeholder="Enter state">
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-zip">Zip Code</label>
+                            <input type="text" id="customer-zip" placeholder="Enter zip code">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-type">Type</label>
+                        <select id="customer-type" required>
+                            <option value="">Select customer type</option>
+                            <option value="Individual">Individual</option>
+                            <option value="Corporate">Corporate</option>
+                            <option value="Government">Government</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Add Customer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCustomersData();
+            setupModalEvents();
+        });
+
+        async function loadCustomersData() {
+            try {
+                showLoadingState();
+                const customers = await customersAPI.getCustomers();
+                const formattedCustomers = customers.map(c => ({
+                    id: c.id || c.customerNumber || '',
+                    customerNumber: c.customerNumber || c.id || 'N/A',
+                    name: c.firstName && c.lastName ? `${c.firstName} ${c.lastName}` : (c.name || 'Unknown'),
+                    firstName: c.firstName || '',
+                    lastName: c.lastName || '',
+                    email: c.email || 'N/A',
+                    phone: c.phone || 'N/A',
+                    type: c.type || 'Individual',
+                    totalBookings: c.totalBookings || c.bookings || 0,
+                    totalSpent: c.totalSpent || c.spent || 0,
+                    status: c.status || 'Active',
+                    address: c.address || '',
+                    city: c.city || '',
+                    state: c.state || '',
+                    zipCode: c.zipCode || ''
+                }));
+                renderCustomersTable(formattedCustomers);
+                const totalPages = Math.ceil(formattedCustomers.length / 10) || 1;
+                updatePaginationInfo(1, totalPages);
+            } catch (error) {
+                console.error('Error loading customers data:', error);
+                showNotification('Failed to load customers data', 'error');
+            }
+        }
+
+        function renderCustomersTable(customers) {
+            const tbody = document.getElementById('customers-table-body');
+            tbody.innerHTML = '';
+
+            if (customers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <p>No customers found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            customers.forEach(customer => {
+                const tr = document.createElement('tr');
+                const typeClass = customer.type.toLowerCase();
+                const statusClass = customer.status.toLowerCase();
+
+                tr.innerHTML = `
+                    <td>${customer.customerNumber}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td><span class="type-badge type-${typeClass}">${customer.type}</span></td>
+                    <td>${customer.totalBookings}</td>
+                    <td>$${parseFloat(customer.totalSpent).toFixed(2)}</td>
+                    <td><span class="customer-status status-${statusClass}">${customer.status}</span></td>
+                    <td class="action-buttons">
+                        <button class="action-btn action-btn-view" onclick="viewCustomerDetails('${customer.id}')" title="View Details">
+                            <span>👁️</span>
+                        </button>
+                        <button class="action-btn action-btn-edit" onclick="editCustomer('${customer.id}')" title="Edit Customer">
+                            <span>✏️</span>
+                        </button>
+                        <button class="action-btn action-btn-toggle" onclick="toggleCustomerStatus('${customer.id}', '${customer.status}')" title="${customer.status === 'Active' ? 'Deactivate' : 'Activate'}">
+                            <span>${customer.status === 'Active' ? '🔴' : '🟢'}</span>
+                        </button>
+                        <button class="action-btn action-btn-delete" onclick="deleteCustomer('${customer.id}')" title="Delete Customer">
+                            <span>🗑️</span>
+                        </button>
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function showLoadingState() {
+            const tbody = document.getElementById('customers-table-body');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="9">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>Loading customers data...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function updatePaginationInfo(currentPage, totalPages) {
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prev-page').disabled = currentPage === 1;
+            document.getElementById('next-page').disabled = currentPage === totalPages;
+        }
+
+        function changePage(direction) {
+            showNotification(`Page ${direction > 0 ? 'next' : 'previous'} functionality would be implemented with API pagination`, 'info');
+        }
+
+        function filterCustomers() {
+            const typeFilter = document.getElementById('customer-type-filter').value;
+            const searchTerm = document.getElementById('customer-search').value.toLowerCase();
+            showNotification(`Filtering customers by type: "${typeFilter || 'All'}" and search: "${searchTerm}"`, 'info');
+        }
+
+        function showAddCustomerModal() {
+            document.getElementById('add-customer-modal').style.display = 'flex';
+            document.getElementById('add-customer-form').reset();
+        }
+
+        function closeAddCustomerModal() {
+            document.getElementById('add-customer-modal').style.display = 'none';
+        }
+
+        function setupModalEvents() {
+            const modal = document.getElementById('add-customer-modal');
+
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeAddCustomerModal();
+                }
+            });
+
+            document.getElementById('add-customer-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                addCustomer();
+            });
+        }
+
+        async function addCustomer() {
+            const formData = {
+                firstName: document.getElementById('customer-first-name').value,
+                lastName: document.getElementById('customer-last-name').value,
+                email: document.getElementById('customer-email').value,
+                phone: document.getElementById('customer-phone').value,
+                address: document.getElementById('customer-address').value,
+                city: document.getElementById('customer-city').value,
+                state: document.getElementById('customer-state').value,
+                zipCode: document.getElementById('customer-zip').value,
+                type: document.getElementById('customer-type').value
+            };
+
+            if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.type) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            try {
+                await customersAPI.createCustomer(formData);
+                showNotification('Customer added successfully!', 'success');
+                closeAddCustomerModal();
+                loadCustomersData();
+            } catch (error) {
+                showNotification('Failed to add customer', 'error');
+            }
+        }
+
+        function viewCustomerDetails(customerId) {
+            showNotification(`Viewing details for customer ${customerId}`, 'info');
+        }
+
+        function editCustomer(customerId) {
+            showNotification(`Editing customer ${customerId}`, 'info');
+        }
+
+        async function toggleCustomerStatus(customerId, currentStatus) {
+            const newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+            if (confirm(`Are you sure you want to ${newStatus.toLowerCase()} customer ${customerId}?`)) {
+                try {
+                    await customersAPI.updateCustomer(customerId, { status: newStatus });
+                    showNotification(`Customer ${customerId} ${newStatus.toLowerCase()}d successfully!`, 'success');
+                    loadCustomersData();
+                } catch (error) {
+                    showNotification(`Failed to ${newStatus.toLowerCase()} customer`, 'error');
+                }
+            }
+        }
+
+        async function deleteCustomer(customerId) {
+            if (confirm(`Are you sure you want to delete customer ${customerId}?`)) {
+                try {
+                    await customersAPI.deleteCustomer(customerId);
+                    showNotification(`Customer ${customerId} deleted successfully!`, 'success');
+                    loadCustomersData();
+                } catch (error) {
+                    showNotification('Failed to delete customer', 'error');
+                }
+            }
+        }
+
+        function refreshCustomers() {
+            showNotification('Refreshing customers data...', 'info');
+            loadCustomersData();
+        }
+
+        function exportCustomersData() {
+            showNotification('Exporting customers data...', 'info');
+        }
+    </script>
+    <script>if('serviceWorker'in navigator){navigator.serviceWorker.register('../sw.js').catch(()=>{});}</script>
+</body>
+</html>

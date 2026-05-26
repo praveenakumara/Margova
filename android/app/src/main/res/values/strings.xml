@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Margova</string>
+    <string name="title_activity_main">Margova</string>
+    <string name="package_name">com.margova.transport</string>
+    <string name="custom_url_scheme">com.margova.transport</string>
+</resources>

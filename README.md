@@ -1,172 +1,217 @@
-# Transport Agency App
+# Margova - Transport Agency Management System
 
-A comprehensive application for managing transportation agency operations including vehicle fleet, routes, scheduling, bookings, and customer management.
+A comprehensive transportation agency management application with fleet tracking, route planning, scheduling, driver management, bookings, payments, and reporting. Built as a PWA with Android APK support.
 
 ## Features
 
-- Fleet Management: Track vehicles, maintenance schedules, and availability
-- Route Planning: Create and optimize transportation routes
-- Scheduling: Manage driver assignments and trip timetables
-- Booking System: Handle customer reservations and ticketing
-- Customer Management: Maintain client profiles and history
-- Reporting & Analytics: Generate reports on operations, revenue, and performance
-- Admin Dashboard: Centralized control panel for agency operations
+### Core Modules
+- **Dashboard** — Centralized overview with stats, recent activity, upcoming trips, real-time charts
+- **Fleet Management** — Vehicle CRUD, status tracking, maintenance schedules, odometer/fuel monitoring, map overview
+- **Route Planning** — Route CRUD with waypoints, distance, pricing, origin/destination mapping
+- **Schedule Management** — Trip scheduling, vehicle↔driver assignments, status workflow (SCHEDULED → IN_PROGRESS → COMPLETED), time-range filtering
+- **Driver Management** — Driver CRUD with license tracking, rating system, status (AVAILABLE/ON_TRIP/OFF_DUTY/SUSPENDED), vehicle assignment, emergency contacts
+- **Driver Assignments** — Trip-based assignments with check-in/check-out workflow, today's assignments view
+- **Booking System** — Customer reservations with payment status tracking, confirmation/cancellation workflow
+- **Customer Management** — Individual & corporate profiles, booking history, spending tracking
+- **Payment Processing** — 7 Indian gateways (PhonePe, Paytm, GPay, etc.), UPI support, simulated 90% success verification, refund flow
+- **Reports & Analytics** — Revenue reports, vehicle utilization, trips summary, date-range filtering
+
+### Technical Features
+- **JWT Authentication** — Spring Security with token-based auth, role-based access (ADMIN, DISPATCHER, DRIVER)
+- **Google Maps Integration** — Vehicle locations, route polylines, geocoding, fleet overview map
+- **PWA Support** — Service worker with cache-first strategy, manifest.json, offline capability, home-screen installable
+- **Capacitor APK Build** — Android native app via Capacitor, one-click build script
+- **Responsive Design** — Mobile-first CSS, glassmorphism UI, CSS variables, smooth animations, dark theme
+- **RESTful API** — Full CRUD endpoints with pagination-ready design
 
 ## Technology Stack
 
-- Frontend: HTML5, CSS3, JavaScript (ES6+) - Using familiar technologies for rapid development and maintenance
-- Backend: Java Spring Boot (for robust, scalable REST APIs)
-- Database: MongoDB (for flexible, scalable document storage)
-- API: RESTful for frontend-backend communication
-- Authentication: JWT (JSON Web Tokens) with Spring Security
-- Additional Tools:
-  * Maven for dependency management and builds
-  * Docker for containerization (optional but recommended)
-  * Swagger/OpenAPI for API documentation
+### Frontend
+| Layer | Technology |
+|-------|-----------|
+| UI | HTML5, CSS3 (CSS Variables, Grid, Flexbox, Animations) |
+| Logic | JavaScript (ES6+) — Vanilla JS, no frameworks |
+| Maps | Google Maps JavaScript API |
+| Icons | SVG inline, emoji fallbacks |
+| PWA | Service Worker API, Web App Manifest |
+| Mobile | Capacitor 6 (Android wrapper) |
+
+### Backend
+| Layer | Technology |
+|-------|-----------|
+| Framework | Spring Boot 2.7.0 |
+| Language | Java 11+ |
+| Auth | Spring Security, JWT (jjwt 0.9.1) |
+| Database | MongoDB (via Spring Data MongoDB) |
+| Build | Maven |
+| API Docs | SpringDoc OpenAPI (Swagger UI) |
+| Container | Docker, docker-compose |
+
+### Tools
+- **Maven** — Dependency management & builds
+- **MongoDB** — NoSQL document database
+- **Docker** — Containerized backend deployment
+- **Capacitor** — Android APK wrapper
+- **Swagger/OpenAPI** — Interactive API docs at `/swagger-ui.html`
+- **Python HTTP Server** — Lightweight frontend dev server
 
 ## Project Structure
 
 ```
-/transport-agency-app
-├── /frontend          # Frontend application (HTML/CSS/JavaScript)
-│   ├── /assets        # Images, icons, fonts
-│   ├── /css           # Stylesheets
-│   │   ├── styles.css # Main stylesheet
-│   │   └── responsive.css # Responsive styles
-│   ├── /js            # JavaScript files
-│   │   ├── main.js    # Main application logic
-│   │   ├── api.js     # API service calls
-│   │   ├── utils.js   # Utility functions
-│   │   └── components.js # Reusable UI components
-│   ├── /pages         # HTML pages
-│   │   ├── index.html     # Dashboard/home page
-│   │   ├── fleet.html     # Fleet management
-│   │   ├── routes.html    # Route planning
-│   │   ├── schedules.html # Scheduling
-│   │   ├── bookings.html  # Booking system
-│   │   ├── customers.html # Customer management
-│   │   └── reports.html   # Reporting & analytics
-│   ├── /vendor        # Third-party libraries (Chart.js, etc.)
-│   └── manifest.json  # PWA manifest
-├── /backend           # Backend server and API (Spring Boot)
-│   ├── /src
-│   │   ├── /main
-│   │   │   ├── /java
-│   │   │   │   └── /com/transportagency
-│   │   │   │       ├── TransportAgencyApplication.java
-│   │   │   │       ├── /config     # Security, MongoDB config
-│   │   │   │       ├── /controller # REST API controllers
-│   │   │   │       ├── /service    # Business logic
-│   │   │   │       ├── /repository # MongoDB repositories
-│   │   │   │       ├── /model      # Data models/entities
-│   │   │   │       └── /dto        # Data Transfer Objects
-│   │   │   └── /resources
-│   │   │       ├── application.properties
-│   │   │       └── /static         # Static resources (serving frontend from backend)
-│   │   └── /test
-│   │       └── /java               # Test classes
-│   ├── pom.xml                     # Maven dependencies
-│   └── ...                         # Other backend config files
-├── /database                       # MongoDB setup scripts
-│   ├── /scripts                    # Initial data setup scripts
-│   └── /schemas                    # Database schema definitions
-├── /docs                           # Documentation
-├── /tests                          # Test suites (integration, e2e)
-├── README.md
-└── docker-compose.yml              # Optional: for containerized deployment
+E:\Transport_app\
+├── frontend\
+│   ├── assets\logo.svg          # App icon
+│   ├── css\
+│   │   ├── styles.css           # Complete design system (variables, gradients, animations)
+│   │   └── responsive.css       # Mobile breakpoints
+│   ├── js\
+│   │   ├── api.js               # All REST API calls with JWT handling
+│   │   ├── config.js            # API_BASE_URL configuration
+│   │   ├── main.js              # Dashboard logic (stats, activity, trips)
+│   │   ├── map.js               # Google Maps utilities (init, markers, polylines, geocode)
+│   │   └── utils.js             # formatCurrency, formatDate, showNotification, toggleMobileMenu
+│   ├── pages\
+│   │   ├── index.html           # Landing page / dashboard
+│   │   ├── fleet.html           # Vehicle management
+│   │   ├── routes.html          # Route planning
+│   │   ├── schedules.html       # Trip scheduling
+│   │   ├── drivers.html         # Driver management & assignments
+│   │   ├── bookings.html        # Customer bookings
+│   │   ├── customers.html       # Client profiles
+│   │   ├── reports.html         # Analytics & reports
+│   │   ├── login.html           # Auth (glassmorphism design)
+│   │   └── register.html        # Registration
+│   ├── sw.js                    # Service worker (cache-first)
+│   ├── manifest.json            # PWA manifest
+│   └── index.html               # Capacitor entry redirect
+├── backend\
+│   └── src\main\java\com\transportagency\
+│       ├── model\               # Driver, Vehicle, Route, Trip, Booking, Customer, User, Payment
+│       ├── repository\          # Spring Data MongoDB repositories
+│       ├── service\             # Business logic layer
+│       ├── controller\          # REST API endpoints
+│       ├── config\              # SecurityConfig, CorsConfig, MongoConfig
+│       └── dto\                 # Data Transfer Objects
+├── database\scripts\seed_data.js # Sample data seeder
+├── capacitor.config.json        # Capacitor Android configuration
+├── build-apk.ps1                # One-click APK build script
+├── backend\Dockerfile           # Backend container
+├── docker-compose.yml           # MongoDB + Backend orchestration
+└── README.md
 ```
 
-## Getting Started
+## API Endpoints
 
-1. Clone the repository
-2. Install dependencies for frontend and backend
-3. Ensure MongoDB is running locally (default: localhost:27017)
-4. The backend is configured to use local MongoDB with database name "transportagency"
-5. Run development servers
-6. Access the application at specified URLs
+| Prefix | Module | Base Path |
+|--------|--------|-----------|
+| Auth | Authentication | `/api/auth` |
+| Fleet | Vehicle management | `/api/fleet/vehicles` |
+| Routes | Route planning | `/api/routes` |
+| Scheduling | Trips | `/api/scheduling/trips` |
+| Drivers | Driver management | `/api/drivers` |
+| Driver Assignments | Assignments | `/api/drivers/assignments` |
+| Bookings | Customer bookings | `/api/bookings` |
+| Customers | Client profiles | `/api/customers` |
+| Payments | Payment processing | `/api/payments` |
+| Reports | Analytics | `/api/reports` |
 
-Note: Docker-compose.yml is kept for future use/deployment scenarios but is not required for local development with existing MongoDB instance.
+All endpoints except `/api/auth/*` require JWT Bearer token.
 
-## Cross-Platform Deployment Plan
+## Deployment
 
-To ensure the app runs on all types of mobile and desktop devices:
+### Prerequisites
+- **Java 11+** and **Maven** for backend
+- **MongoDB** (local or Docker)
+- **Node.js 18+** (for Capacitor/npm scripts if building APK)
+- **Google Maps API Key** — set in `frontend/js/map.js`
 
-### Web Application (Primary)
-- Responsive HTML5/CSS3/JavaScript (ES6+) frontend
-- PWA (Progressive Web App) capabilities for offline access and home screen installation
-- Tested on Chrome, Firefox, Safari, Edge browsers
+### Windows Deployment
 
-### Desktop Applications
-- **Option 1**: PWA installable on Windows, macOS, Linux via browser
-- **Option 2**: Electron wrapper for native desktop experience
-- **Option 3**: Progressive Web App with desktop shortcuts
+#### 1. Start MongoDB
+```powershell
+# Option A: Local MongoDB
+mongod --dbpath C:\data\db
 
-### Mobile Applications
-- **Option 1**: PWA installable on Android/iOS via browser (Add to Home Screen)
-- **Option 2**: Capacitor/Ionic wrapper for native Android/iOS app distribution
-- **Option 3**: Cordova/PhoneGap for native mobile app distribution
+# Option B: Docker MongoDB
+docker run -d -p 27017:27017 --name mongodb mongo:6
+```
 
-### Deployment Strategy
-1. **Backend**: Deploy Spring Boot application to:
-   - Cloud platforms (AWS, Azure, Google Cloud)
-   - Traditional servers (VMs, bare metal)
-   - Docker containers (recommended)
-   - Kubernetes for scaling
+#### 2. Seed Database
+```powershell
+mongosh transportagency .\database\scripts\seed_data.js
+```
 
-2. **Frontend**: 
-   - Static hosting (Netlify, Vercel, AWS S3 + CloudFront)
-   - Serve via Spring Boot as static resources
-   - CDN for global distribution
+#### 3. Run Backend (Spring Boot)
+```powershell
+cd backend
+mvn spring-boot:run
+```
+Backend runs on `http://localhost:8080`. Swagger UI at `http://localhost:8080/swagger-ui.html`.
 
-3. **Database**:
-   - MongoDB Atlas (cloud-managed) or self-hosted MongoDB
-   - Proper backup and replication strategy
+#### 4. Serve Frontend
+```powershell
+cd frontend
+python -m http.server 3000
+```
+Open `http://localhost:3000/pages/index.html` in browser.
 
-### Responsive Design Considerations
-- Mobile-first CSS approach
-- Flexible layouts using CSS Grid and Flexbox
-- Touch-friendly controls and gestures
-- Adaptive navigation (hamburger menu on mobile, sidebar on desktop)
-- Performance optimization for mobile networks
+**Default login:** `admin@margova.com` / `admin123`
 
-## Future Enhancements
+### Android APK Deployment
 
-As the application evolves, consider these potential enhancements:
+#### 1. Prerequisites
+- Install **Android Studio** with Android SDK
+- Set environment variable `ANDROID_HOME` (e.g., `C:\Users\<user>\AppData\Local\Android\Sdk`)
+- Add `%ANDROID_HOME%\platform-tools` and `%ANDROID_HOME%\cmdline-tools\latest\bin` to PATH
+- Install Node.js 18+ and npm
 
-### Technical Improvements
-- **Frontend Framework Migration**: Option to migrate to React/Vue/Angular for enhanced UI capabilities
-- **GraphQL Implementation**: Alternative to REST for more flexible data fetching
-- **Microservices Architecture**: Decompose backend into specialized services for better scalability
-- **Event-Driven Architecture**: Implement message queues for asynchronous processing
-- **CQRS Pattern**: Separate read/write models for complex reporting scenarios
+#### 2. Configure for Phone Access
+Edit `frontend/js/config.js`:
+```javascript
+window.APP_CONFIG = {
+    API_BASE_URL: 'http://<YOUR_LAPTOP_IP>:8080' // e.g., http://192.168.1.100:8080
+};
+```
+Replace `<YOUR_LAPTOP_IP>` with your laptop's local network IP (run `ipconfig` to find it).
 
-### Feature Extensions
-- **Real-time Vehicle Tracking**: WebSocket/GPS integration for live fleet monitoring
-- **Payment Gateway Integration**: Stripe/PayPal for online booking payments
-- **Notification System**: Email/SMS/Push notifications for booking updates and alerts
-- **AI/ML Integration**: Demand forecasting, route optimization, and predictive maintenance
-- **Multi-tenancy Support**: Ability to serve multiple transportation agencies from single instance
-- **Native Mobile Apps**: Dedicated iOS/Android applications using Capacitor/Ionic or React Native
+#### 3. Build APK
+```powershell
+.\build-apk.ps1
+```
+Or manually:
+```powershell
+npm install -g @capacitor/cli
+npx cap sync android
+npx cap open android
+# In Android Studio: Build → Build Bundle(s) / APK(s) → Build APK(s)
+```
 
-### Operational Enhancements
-- **Advanced Analytics Dashboard**: Business intelligence with data visualization tools
-- **Workflow Automation**: Intelligent scheduling and resource optimization algorithms
-- **IoT Integration**: Vehicle sensor data for fuel monitoring, maintenance alerts, etc.
-- **Enhanced Customer Portal**: Self-service booking, profile management, and history
-- **API Marketplace**: Expose select APIs to partners and developers for ecosystem growth
+The APK will be at: `android\app\build\outputs\apk\debug\app-debug.apk`
 
-## Contributing
+Transfer the APK to your Android phone and install. Ensure both devices are on the same Wi-Fi network.
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Open a pull request
+### Docker Deployment
+
+```powershell
+docker-compose up --build
+```
+This starts MongoDB and the Spring Boot backend in containers.
+
+### Google Maps API Key
+Replace the placeholder in `frontend/js/map.js`:
+```javascript
+const GOOGLE_MAPS_API_KEY = 'YOUR_ACTUAL_API_KEY';
+```
+Get a key from the [Google Cloud Console](https://console.cloud.google.com) (enable Maps JavaScript API).
+
+## Default Credentials
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@margova.com | admin123 |
+| Dispatcher | dispatcher@margova.com | admin123 |
+| Driver | driver1@margova.com | admin123 |
 
 ## License
 
-[To be determined]
-
-## Contact
-
-[Your Name or Agency Contact Information]
+MIT
