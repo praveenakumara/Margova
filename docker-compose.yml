@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:5.0
+    container_name: transport-agency-mongodb
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_DATABASE=transportagency
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: transport-agency-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/transportagency
+    depends_on:
+      - mongodb
+    volumes:
+      - ./backend:/app
+      - ~/.m2:/root/.m2
+
+volumes:
+  mongodb_data:

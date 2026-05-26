@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margova - Route Management</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        /* Route management specific styles */
+        .routes-header {
+            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .routes-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .routes-header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .routes-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #2c3e50;
+            border: 1px solid #e9ecef;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .btn-add {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .route-filters {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .filter-input, .filter-select {
+            padding: 0.75rem;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            width: 200px;
+        }
+        
+        .routes-table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .routes-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .routes-table th {
+            background: #f8f9fa;
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #e9ecef;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .routes-table td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        
+        .routes-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .route-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .distance-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .action-btn-view {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .action-btn-view:hover {
+            background: #bbdefb;
+        }
+        
+        .action-btn-edit {
+            background: #fff8e1;
+            color: #ff9800;
+        }
+        
+        .action-btn-edit:hover {
+            background: #ffecb3;
+        }
+        
+        .action-btn-delete {
+            background: #ffebee;
+            color: #f44336;
+        }
+        
+        .action-btn-delete:hover {
+            background: #ffcdd2;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.3;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e9ecef;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .page-btn:hover {
+            background: #f8f9fa;
+            border-color: #dee2e6;
+        }
+        
+        .page-btn.active {
+            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .routes-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .filter-group {
+                flex: 1 1 150px;
+            }
+            
+            .routes-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../assets/logo.svg" alt="Margova Logo">
+            <h1>Margova</h1>
+        </div>
+        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="fleet.html">Fleet</a></li>
+                <li><a href="routes.html" class="active">Routes</a></li>
+                <li><a href="schedules.html">Schedules</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="routes-header">
+            <h1>Route Management</h1>
+            <p>Plan, optimize, and manage transportation routes efficiently</p>
+        </section>
+        
+        <div class="routes-controls">
+            <button class="btn btn-primary" onclick="showAddRouteModal()">
+                <span>+</span> Add New Route
+            </button>
+            <button class="btn btn-secondary" onclick="refreshRoutes()">
+                <span>🔄</span> Refresh
+            </button>
+            <button class="btn btn-add" onclick="exportRoutesData()">
+                <span>📥</span> Export Data
+            </button>
+        </div>
+        
+        <div class="route-filters">
+            <div class="filter-group">
+                <label class="filter-label" for="route-status-filter">Status</label>
+                <select class="filter-select" id="route-status-filter" onchange="filterRoutes()">
+                    <option value="">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label" for="route-search">Search</label>
+                <input type="text" class="filter-input" id="route-search" placeholder="Search routes..." onkeyup="filterRoutes()">
+            </div>
+        </div>
+        
+        <div class="routes-table-container">
+            <table class="routes-table">
+                <thead>
+                    <tr>
+                        <th>Route ID</th>
+                        <th>Name</th>
+                        <th>Start Location</th>
+                        <th>End Location</th>
+                        <th>Distance (km)</th>
+                        <th>Estimated Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="routes-table-body">
+                    <!-- Route data will be populated here via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)" id="prev-page">Previous</button>
+            <span id="page-info">Page 1 of 3</span>
+            <button class="page-btn" onclick="changePage(1)" id="next-page">Next</button>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2026 Margova. All rights reserved.</p>
+    </footer>
+    
+    <!-- Add Route Modal -->
+    <div id="add-route-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Route</h3>
+                <button class="btn-close" onclick="closeAddRouteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-route-form">
+                    <div class="form-group">
+                        <label for="route-id">Route ID</label>
+                        <input type="text" id="route-id" placeholder="Enter route ID (e.g., RT-001)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="route-name">Route Name</label>
+                        <input type="text" id="route-name" placeholder="Enter route name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="start-location">Start Location</label>
+                        <input type="text" id="start-location" placeholder="Enter start location" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="end-location">End Location</label>
+                        <input type="text" id="end-location" placeholder="Enter end location" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="distance">Distance (km)</label>
+                        <input type="number" id="distance" min="0.1" step="0.1" placeholder="Enter distance in kilometers" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="estimated-time">Estimated Time</label>
+                        <input type="text" id="estimated-time" placeholder="e.g., 2h 30m" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="route-status">Status</label>
+                        <select id="route-status" required>
+                            <option value="">Select status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Add Route</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/utils.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        // Route management specific JavaScript
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadRoutesData();
+            setupModalEvents();
+        });
+        
+        // Load routes data
+        async function loadRoutesData() {
+            try {
+                showLoadingState();
+                
+                // Mock data for demo - in real app, this would come from API
+                const routes = [
+                    {
+                        id: "RT-001",
+                        name: "Downtown Express",
+                        start: "City Center",
+                        end: "Airport Terminal",
+                        distance: 25.5,
+                        time: "35 min",
+                        status: "Active"
+                    },
+                    {
+                        id: "RT-002",
+                        name: "Suburban Loop",
+                        start: "North Suburb",
+                        end: "South Suburb",
+                        distance: 42.3,
+                        time: "55 min",
+                        status: "Active"
+                    },
+                    {
+                        id: "RT-003",
+                        name: "Industrial Corridor",
+                        start: "Factory District",
+                        end: "Logistics Hub",
+                        distance: 18.7,
+                        time: "25 min",
+                        status: "Active"
+                    },
+                    {
+                        id: "RT-004",
+                        name: "University Shuttle",
+                        start: "Main Campus",
+                        end: "North Campus",
+                        distance: 8.2,
+                        time: "15 min",
+                        status: "Inactive"
+                    },
+                    {
+                        id: "RT-005",
+                        name: "Coastal Route",
+                        start: "Harbor Front",
+                        end: "Beach Resort",
+                        distance: 56.8,
+                        time: "1h 10m",
+                        status: "Active"
+                    }
+                ];
+                
+                renderRoutesTable(routes);
+                updatePaginationInfo(1, 3);
+            } catch (error) {
+                console.error('Error loading routes data:', error);
+                showNotification('Failed to load routes data', 'error');
+            }
+        }
+        
+        // Render routes table
+        function renderRoutesTable(routes) {
+            const tbody = document.getElementById('routes-table-body');
+            tbody.innerHTML = '';
+            
+            if (routes.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="empty-state-icon">🛣️</div>
+                            <p>No routes found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            routes.forEach(route => {
+                const tr = document.createElement('tr');
+                
+                tr.innerHTML = `
+                    <td>${route.id}</td>
+                    <td>${route.name}</td>
+                    <td>${route.start}</td>
+                    <td>${route.end}</td>
+                    <td><span class="distance-badge">${route.distance}</span></td>
+                    <td>${route.time}</td>
+                    <td><span class="route-status status-${route.status.toLowerCase()}">${route.status}</span></td>
+                    <td class="action-buttons">
+                        <button class="action-btn action-btn-view" onclick="viewRouteDetails('${route.id}')" title="View Details">
+                            <span>👁️</span>
+                        </button>
+                        <button class="action-btn action-btn-edit" onclick="editRoute('${route.id}')" title="Edit Route">
+                            <span>✏️</span>
+                        </button>
+                        <button class="action-btn action-btn-delete" onclick="deleteRoute('${route.id}')" title="Delete Route">
+                            <span>🗑️</span>
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Show loading state
+        function showLoadingState() {
+            const tbody = document.getElementById('routes-table-body');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>Loading routes data...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+        
+        // Update pagination info
+        function updatePaginationInfo(currentPage, totalPages) {
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prev-page').disabled = currentPage === 1;
+            document.getElementById('next-page').disabled = currentPage === totalPages;
+        }
+        
+        // Change page
+        function changePage(direction) {
+            // In a real app, this would fetch different page of data
+            showNotification(`Page ${direction > 0 ? 'next' : 'previous'} functionality would be implemented with API pagination`, 'info');
+        }
+        
+        // Filter routes
+        function filterRoutes() {
+            const statusFilter = document.getElementById('route-status-filter').value;
+            const searchTerm = document.getElementById('route-search').value.toLowerCase();
+            
+            // In a real app, this would filter the API response
+            showNotification(`Filtering routes by status: "${statusFilter}" and search: "${searchTerm}"`, 'info');
+        }
+        
+        // Show add route modal
+        function showAddRouteModal() {
+            document.getElementById('add-route-modal').style.display = 'flex';
+            document.getElementById('add-route-form').reset();
+        }
+        
+        // Close add route modal
+        function closeAddRouteModal() {
+            document.getElementById('add-route-modal').style.display = 'none';
+        }
+        
+        // Setup modal events
+        function setupModalEvents() {
+            const modal = document.getElementById('add-route-modal');
+            
+            // Close when clicking outside modal content
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeAddRouteModal();
+                }
+            });
+            
+            // Handle form submission
+            document.getElementById('add-route-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                addRoute();
+            });
+        }
+        
+        // Add route
+        function addRoute() {
+            const formData = {
+                id: document.getElementById('route-id').value,
+                name: document.getElementById('route-name').value,
+                start: document.getElementById('start-location').value,
+                end: document.getElementById('end-location').value,
+                distance: parseFloat(document.getElementById('distance').value),
+                time: document.getElementById('estimated-time').value,
+                status: document.getElementById('route-status').value
+            };
+            
+            // Validate form
+            if (!formData.id || !formData.name || !formData.start || !formData.end || !formData.distance || !formData.time || !formData.status) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            // In real app, this would call API
+            showNotification('Route added successfully!', 'success');
+            closeAddRouteModal();
+            loadRoutesData(); // Refresh the table
+        }
+        
+        // View route details
+        function viewRouteDetails(routeId) {
+            showNotification(`Viewing details for route ${routeId}`, 'info');
+        }
+        
+        // Edit route
+        function editRoute(routeId) {
+            showNotification(`Editing route ${routeId}`, 'info');
+        }
+        
+        // Delete route
+        function deleteRoute(routeId) {
+            if (confirm(`Are you sure you want to delete route ${routeId}?`)) {
+                showNotification(`Route ${routeId} deleted successfully!`, 'success');
+                loadRoutesData(); // Refresh the table
+            }
+        }
+        
+        // Refresh routes data
+        function refreshRoutes() {
+            showNotification('Refreshing routes data...', 'info');
+            loadRoutesData();
+        }
+        
+        // Export routes data
+        function exportRoutesData() {
+            showNotification('Exporting routes data...', 'info');
+            // In real app, this would generate and download CSV/Excel file
+        }
+    </script>
+</body>
+</html>

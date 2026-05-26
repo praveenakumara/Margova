@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margova - Fleet Management</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <style>
+        /* Fleet management specific styles */
+        .fleet-header {
+            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .fleet-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .fleet-header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .fleet-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #2c3e50;
+            border: 1px solid #e9ecef;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .btn-add {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .fleet-table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .fleet-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .fleet-table th {
+            background: #f8f9fa;
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #e9ecef;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .fleet-table td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        
+        .fleet-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .vehicle-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-maintenance {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .action-btn-view {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .action-btn-view:hover {
+            background: #bbdefb;
+        }
+        
+        .action-btn-edit {
+            background: #fff8e1;
+            color: #ff9800;
+        }
+        
+        .action-btn-edit:hover {
+            background: #ffecb3;
+        }
+        
+        .action-btn-delete {
+            background: #ffebee;
+            color: #f44336;
+        }
+        
+        .action-btn-delete:hover {
+            background: #ffcdd2;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.3;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #e9ecef;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .page-btn:hover {
+            background: #f8f9fa;
+            border-color: #dee2e6;
+        }
+        
+        .page-btn.active {
+            background: linear-gradient(135°, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .fleet-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .fleet-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="../assets/logo.svg" alt="Margova Logo">
+            <h1>Margova</h1>
+        </div>
+        <div class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="fleet.html" class="active">Fleet</a></li>
+                <li><a href="routes.html">Routes</a></li>
+                <li><a href="schedules.html">Schedules</a></li>
+                <li><a href="bookings.html">Bookings</a></li>
+                <li><a href="customers.html">Customers</a></li>
+                <li><a href="reports.html">Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="fleet-header">
+            <h1>Fleet Management</h1>
+            <p>Monitor and manage your transportation vehicles efficiently</p>
+        </section>
+        
+        <div class="fleet-controls">
+            <button class="btn btn-primary" onclick="showAddVehicleModal()">
+                <span>+</span> Add New Vehicle
+            </button>
+            <button class="btn btn-secondary" onclick="refreshFleet()">
+                <span>🔄</span> Refresh
+            </button>
+            <button class="btn btn-add" onclick="exportFleetData()">
+                <span>📥</span> Export Data
+            </button>
+        </div>
+        
+        <div class="fleet-table-container">
+            <table class="fleet-table">
+                <thead>
+                    <tr>
+                        <th>Vehicle ID</th>
+                        <th>Type</th>
+                        <th>License Plate</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th>Last Maintenance</th>
+                        <th>Current Location</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="fleet-table-body">
+                    <!-- Fleet data will be populated here via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)" id="prev-page">Previous</button>
+            <span id="page-info">Page 1 of 5</span>
+            <button class="page-btn" onclick="changePage(1)" id="next-page">Next</button>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2026 Margova. All rights reserved.</p>
+    </footer>
+    
+    <!-- Add Vehicle Modal -->
+    <div id="add-vehicle-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Vehicle</h3>
+                <button class="btn-close" onclick="closeAddVehicleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-vehicle-form">
+                    <div class="form-group">
+                        <label for="vehicle-id">Vehicle ID</label>
+                        <input type="text" id="vehicle-id" placeholder="Enter vehicle ID (e.g., VT-2045)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicle-type">Vehicle Type</label>
+                        <select id="vehicle-type" required>
+                            <option value="">Select vehicle type</option>
+                            <option value="Bus">Bus</option>
+                            <option value="Truck">Truck</option>
+                            <option value="Van">Van</option>
+                            <option value="Minibus">Minibus</option>
+                            <option value="Car">Car</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="license-plate">License Plate</label>
+                        <input type="text" id="license-plate" placeholder="Enter license plate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="capacity">Capacity</label>
+                        <input type="number" id="capacity" min="1" placeholder="Enter passenger capacity" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" required>
+                            <option value="">Select status</option>
+                            <option value="Active">Active</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="last-maintenance">Last Maintenance Date</label>
+                        <input type="date" id="last-maintenance">
+                    </div>
+                    <div class="form-group">
+                        <label for="current-location">Current Location</label>
+                        <input type="text" id="current-location" placeholder="Enter current location">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Add Vehicle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/utils.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        // Fleet management specific JavaScript
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFleetData();
+            setupModalEvents();
+        });
+        
+        // Load fleet data
+        async function loadFleetData() {
+            try {
+                showLoadingState();
+                
+                // Mock data for demo - in real app, this would come from API
+                const vehicles = [
+                    {
+                        id: "VT-2045",
+                        type: "Truck",
+                        licensePlate: "TRUCK-01",
+                        capacity: 2,
+                        status: "Active",
+                        lastMaintenance: "2026-05-20",
+                        location: "Warehouse A"
+                    },
+                    {
+                        id: "VT-3012",
+                        type: "Bus",
+                        licensePlate: "BUS-02",
+                        capacity: 50,
+                        status: "Active",
+                        lastMaintenance: "2026-05-18",
+                        location: "Downtown Terminal"
+                    },
+                    {
+                        id: "VT-1089",
+                        type: "Van",
+                        licensePlate: "VAN-03",
+                        capacity: 12,
+                        status: "Maintenance",
+                        lastMaintenance: "2026-05-22",
+                        location: "Service Bay"
+                    },
+                    {
+                        id: "VT-4056",
+                        type: "Minibus",
+                        licensePlate: "MINI-04",
+                        capacity: 25,
+                        status: "Active",
+                        lastMaintenance: "2026-05-15",
+                        location: "Route 12"
+                    },
+                    {
+                        id: "VT-5078",
+                        type: "Car",
+                        licensePlate: "CAR-05",
+                        capacity: 4,
+                        status: "Inactive",
+                        lastMaintenance: "2026-04-30",
+                        location: "Storage"
+                    }
+                ];
+                
+                renderFleetTable(vehicles);
+                updatePaginationInfo(1, 5);
+            } catch (error) {
+                console.error('Error loading fleet data:', error);
+                showNotification('Failed to load fleet data', 'error');
+            }
+        }
+        
+        // Render fleet table
+        function renderFleetTable(vehicles) {
+            const tbody = document.getElementById('fleet-table-body');
+            tbody.innerHTML = '';
+            
+            if (vehicles.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="empty-state-icon">🚗</div>
+                            <p>No vehicles found in the fleet</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            vehicles.forEach(vehicle => {
+                const tr = document.createElement('tr');
+                
+                tr.innerHTML = `
+                    <td>${vehicle.id}</td>
+                    <td>${vehicle.type}</td>
+                    <td>${vehicle.licensePlate}</td>
+                    <td>${vehicle.capacity}</td>
+                    <td><span class="vehicle-status status-${vehicle.status.toLowerCase()}">${vehicle.status}</span></td>
+                    <td>${vehicle.lastMaintenance || 'N/A'}</td>
+                    <td>${vehicle.location || 'N/A'}</td>
+                    <td class="action-buttons">
+                        <button class="action-btn action-btn-view" onclick="viewVehicleDetails('${vehicle.id}')" title="View Details">
+                            <span>👁️</span>
+                        </button>
+                        <button class="action-btn action-btn-edit" onclick="editVehicle('${vehicle.id}')" title="Edit Vehicle">
+                            <span>✏️</span>
+                        </button>
+                        <button class="action-btn action-btn-delete" onclick="deleteVehicle('${vehicle.id}')" title="Delete Vehicle">
+                            <span>🗑️</span>
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Show loading state
+        function showLoadingState() {
+            const tbody = document.getElementById('fleet-table-body');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <span>Loading fleet data...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+        
+        // Update pagination info
+        function updatePaginationInfo(currentPage, totalPages) {
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prev-page').disabled = currentPage === 1;
+            document.getElementById('next-page').disabled = currentPage === totalPages;
+        }
+        
+        // Change page
+        function changePage(direction) {
+            // In a real app, this would fetch different page of data
+            showNotification(`Page ${direction > 0 ? 'next' : 'previous'} functionality would be implemented with API pagination`, 'info');
+        }
+        
+        // Show add vehicle modal
+        function showAddVehicleModal() {
+            document.getElementById('add-vehicle-modal').style.display = 'flex';
+            document.getElementById('add-vehicle-form').reset();
+        }
+        
+        // Close add vehicle modal
+        function closeAddVehicleModal() {
+            document.getElementById('add-vehicle-modal').style.display = 'none';
+        }
+        
+        // Setup modal events
+        function setupModalEvents() {
+            const modal = document.getElementById('add-vehicle-modal');
+            
+            // Close when clicking outside modal content
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeAddVehicleModal();
+                }
+            });
+            
+            // Handle form submission
+            document.getElementById('add-vehicle-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                addVehicle();
+            });
+        }
+        
+        // Add vehicle
+        function addVehicle() {
+            const formData = {
+                id: document.getElementById('vehicle-id').value,
+                type: document.getElementById('vehicle-type').value,
+                licensePlate: document.getElementById('license-plate').value,
+                capacity: parseInt(document.getElementById('capacity').value),
+                status: document.getElementById('status').value,
+                lastMaintenance: document.getElementById('last-maintenance').value,
+                location: document.getElementById('current-location').value
+            };
+            
+            // Validate form
+            if (!formData.id || !formData.type || !formData.licensePlate || !formData.capacity || !formData.status) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            // In real app, this would call API
+            showNotification('Vehicle added successfully!', 'success');
+            closeAddVehicleModal();
+            loadFleetData(); // Refresh the table
+        }
+        
+        // View vehicle details
+        function viewVehicleDetails(vehicleId) {
+            showNotification(`Viewing details for vehicle ${vehicleId}`, 'info');
+        }
+        
+        // Edit vehicle
+        function editVehicle(vehicleId) {
+            showNotification(`Editing vehicle ${vehicleId}`, 'info');
+        }
+        
+        // Delete vehicle
+        function deleteVehicle(vehicleId) {
+            if (confirm(`Are you sure you want to delete vehicle ${vehicleId}?`)) {
+                showNotification(`Vehicle ${vehicleId} deleted successfully!`, 'success');
+                loadFleetData(); // Refresh the table
+            }
+        }
+        
+        // Refresh fleet data
+        function refreshFleet() {
+            showNotification('Refreshing fleet data...', 'info');
+            loadFleetData();
+        }
+        
+        // Export fleet data
+        function exportFleetData() {
+            showNotification('Exporting fleet data...', 'info');
+            // In real app, this would generate and download CSV/Excel file
+        }
+    </script>
+</body>
+</html>
