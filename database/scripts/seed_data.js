@@ -301,26 +301,6 @@ const driver4 = db.drivers.insertOne({
 
 print("Drivers seeded: " + db.drivers.countDocuments());
 
-// ==================== SEED DRIVER ASSIGNMENTS ====================
-const startTime = new Date(today.getTime() + 2 * 60 * 60 * 1000);
-const endTime = new Date(today.getTime() + 2.5 * 60 * 60 * 1000);
-
-db.driver_assignments.insertOne({
-    driverId: driver1.insertedId.toString(),
-    tripId: trip1.insertedId.toString(),
-    vehicleId: vehicle1.insertedId.toString(),
-    routeId: route1.insertedId.toString(),
-    assignedAt: new Date(),
-    startTime: startTime,
-    endTime: endTime,
-    status: "ASSIGNED",
-    notes: "",
-    createdAt: new Date(),
-    updatedAt: new Date()
-});
-
-print("Driver assignments seeded: " + db.driver_assignments.countDocuments());
-
 // ==================== SEED TRIPS ====================
 const today = new Date();
 today.setHours(8, 0, 0, 0);
@@ -364,6 +344,26 @@ const trip2 = db.trips.insertOne({
 });
 
 print("Trips seeded: " + db.trips.countDocuments());
+
+// ==================== SEED DRIVER ASSIGNMENTS ====================
+const startTime = new Date(today.getTime() + 2 * 60 * 60 * 1000);
+const endTime = new Date(today.getTime() + 2.5 * 60 * 60 * 1000);
+
+db.driver_assignments.insertOne({
+    driverId: driver1.insertedId.toString(),
+    tripId: trip1.insertedId.toString(),
+    vehicleId: vehicle1.insertedId.toString(),
+    routeId: route1.insertedId.toString(),
+    assignedAt: new Date(),
+    startTime: startTime,
+    endTime: endTime,
+    status: "ASSIGNED",
+    notes: "",
+    createdAt: new Date(),
+    updatedAt: new Date()
+});
+
+print("Driver assignments seeded: " + db.driver_assignments.countDocuments());
 
 // ==================== SEED BOOKINGS ====================
 const booking1 = db.bookings.insertOne({
